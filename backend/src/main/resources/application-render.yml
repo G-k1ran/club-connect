@@ -1,7 +1,9 @@
 spring:
   datasource:
-    # Render provides postgresql://; the Spring JDBC driver expects jdbc:postgresql://.
-    url: jdbc:${DATABASE_URL}
+    # Build a JDBC URL from Render's separate database host and database name.
+    # Its connectionString is a PostgreSQL URI with user/password authority,
+    # which cannot be prefixed directly with jdbc:.
+    url: jdbc:postgresql://${DATABASE_HOST}:5432/${DATABASE_NAME}
     username: ${DATABASE_USER}
     password: ${DATABASE_PASSWORD}
   data:

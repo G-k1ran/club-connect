@@ -19,10 +19,14 @@ services:
         value: "true"
       - key: UPLOAD_DIRECTORY
         value: /tmp/club-connect-uploads
-      - key: DATABASE_URL
+      - key: DATABASE_HOST
         fromDatabase:
           name: club-connect-postgres
-          property: connectionString
+          property: host
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: club-connect-postgres
+          property: database
       - key: DATABASE_USER
         fromDatabase:
           name: club-connect-postgres
