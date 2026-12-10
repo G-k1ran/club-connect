@@ -1,9 +1,7 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM maven:3.9.11-eclipse-temurin-21 AS build
 WORKDIR /workspace
-COPY .mvn .mvn
-COPY mvnw .
 COPY backend backend
-RUN sed -i 's/\r$//' mvnw && sh mvnw -B -ntp -f backend/pom.xml -DskipTests package
+RUN mvn -B -ntp -f backend/pom.xml -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /workspace/backend/target/club-connect-2.0.0-SNAPSHOT.jar app.jar
