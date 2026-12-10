@@ -6,7 +6,7 @@ services:
     plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    healthCheckPath: /actuator/health
+    healthCheckPath: /api/v1/public/cbit/clubs
     autoDeployTrigger: commit
     envVars:
       - key: SPRING_PROFILES_ACTIVE
