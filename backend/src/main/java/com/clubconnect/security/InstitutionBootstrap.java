@@ -46,7 +46,7 @@ class InstitutionBootstrap implements ApplicationRunner {
                 .param("id",UUID.randomUUID()).param("s",slug).param("n",name)
                 .param("d",domain.isBlank()?null:domain).update();
         UUID id=sql.sql("select id from institutions where slug=:s and email_domain is not distinct from :d")
-                .param("s",slug).param("d",domain).query(UUID.class).optional()
+                .param("s",slug).param("d",domain.isBlank()?null:domain).query(UUID.class).optional()
                 .orElseThrow(()->new IllegalStateException("Bootstrap institution domain does not match its stored record."));
         var existing=accounts.findByEmail(email);
         if(existing.isPresent()){
