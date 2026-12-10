@@ -1,0 +1,494 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowRight, CalendarDays, Compass, MapPin, Moon, Search, Sun, Users } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { api, institution, time, type Event, type Club, type Booking, type Membership } from './api'
+import { Brand, Button, State, useAuth } from './ui'
+
+export function ThemeButton() {
+  const [dark, setDark] = useState(() => localStorage.getItem('club-theme') === 'dark')
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    localStorage.setItem('club-theme', dark ? 'dark' : 'light')
+  }, [dark])
+  return (
+    <Button outlined aria-label={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}>
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+    </Button>
+  )
+}
+function closeMore(event: React.MouseEvent<HTMLAnchorElement>) {
+  event.currentTarget.closest('details')?.removeAttribute('open')
+}
+
+export function PublicLayout() {
+  const { profile } = useAuth()
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <header className="bar">
+        <div className="wrap nav">
+          <Brand />
+          <nav aria-label="Public navigation">
+            <NavLink to="/clubs">Clubs</NavLink>
+            <NavLink to="/events">Events</NavLink>
+            <details className="public-more">
+              <summary>More</summary>
+              <div>
+                <NavLink to="/calendar" onClick={closeMore}>
+                  Calendar
+                </NavLink>
+                <NavLink to="/search" onClick={closeMore}>
+                  Search
+                </NavLink>
+                <NavLink to="/recruitment" onClick={closeMore}>
+                  Recruitment
+                </NavLink>
+                <NavLink to="/check-in" onClick={closeMore}>
+                  Event check-in
+                </NavLink>
+              </div>
+            </details>
+            <ThemeButton />
+            <Button asChild>
+              <Link to={profile ? '/dashboard' : '/login'}>{profile ? 'Dashboard' : 'Sign in'}</Link>
+            </Button>
+          </nav>
+        </div>
+      </header>
+      <main id="main-content" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer>
+        <div className="wrap nav">
+          <Brand />
+          <p>Discover. Connect. Participate. Grow.</p>
+        </div>
+      </footer>
+    </>
+  )
+}
+function useClubs(search = '', category = '', page = 0) {
+  return useQuery({
+    queryKey: ['clubs', search, category, page],
+    queryFn: ({ signal }) =>
+      api<Club[]>(
+        '/public/' +
+          institution +
+          '/clubs?' +
+          new URLSearchParams({ q: search, category, page: String(page) }),
+        'GET',
+        undefined,
+        signal,
+      ),
+  })
+}
+function useEvents() {
+  return useQuery({
+    queryKey: ['events'],
+    queryFn: ({ signal }) => api<Event[]>('/public/' + institution + '/events', 'GET', undefined, signal),
+  })
+}
+function ClubCard({ club, children }: { club: Club; children?: React.ReactNode }) {
+  return (
+    <article className="card">
+      <span className="glyph">
+        <Users size={21} />
+      </span>
+      <span className="tag">{club.category}</span>
+      <h3>{club.name}</h3>
+      <p>{club.description}</p>
+      <div className="actions">
+        {children}
+        {children && <Link to={'/clubs/' + club.id + '/discussions'}>Discussions</Link>}
+      </div>
+    </article>
+  )
+}
+function EventCard({ event, children }: { event: Event; children?: React.ReactNode }) {
+  return (
+    <article className="card event-card" id={'event-' + event.id} tabIndex={-1}>
+      <span className="glyph">
+        <CalendarDays size={21} />
+      </span>
+      <span className="tag">{event.category}</span>
+      <h3>{event.title}</h3>
+      <p>{event.clubName}</p>
+      <div className="meta">
+        <CalendarDays size={16} />
+        {time(event.startsAt)}
+      </div>
+      <div className="meta">
+        <MapPin size={16} />
+        {event.venue}
+      </div>
+      <p>{event.description}</p>
+      {children}
+    </article>
+  )
+}
+export function Home() {
+  const clubs = useClubs()
+  const events = useEvents()
+  const reduced = useReducedMotion()
+  const { profile } = useAuth()
+  const featured = clubs.data?.filter((c) => c.featured).slice(0, 3)
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <p className="eyebrow">CAMPUS ENGAGEMENT</p>
+            <h1>
+              Campus life,
+              <br />
+              <em>connected.</em>
+            </h1>
+            <p className="hero-description">
+              Discover student clubs, find your next campus event, and build a community around the things
+              you care about.
+            </p>
+            <div className="actions">
+              <Button asChild>
+                <Link to="/clubs">
+                  Explore clubs <ArrowRight size={17} />
+                </Link>
+              </Button>
+              <Button outlined asChild>
+                <Link to={profile ? '/dashboard' : '/register'}>
+                  {profile ? 'Open dashboard' : 'Create account'}
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
+          <aside className="hero-aside" aria-label="Quick actions">
+            <Link to="/events">
+              <CalendarDays />
+              <section>
+                <strong>Find an event</strong>
+                <p>Browse upcoming campus events</p>
+              </section>
+            </Link>
+            <Link to="/check-in">
+              <Compass />
+              <section>
+                <strong>Check in to an event</strong>
+                <p>Scan a QR code or enter your code</p>
+              </section>
+            </Link>
+            <Link to="/clubs">
+              <Users />
+              <section>
+                <strong>Join a club</strong>
+                <p>Find a group and apply to join</p>
+              </section>
+            </Link>
+          </aside>
+        </div>
+      </section>
+      <section className="wrap section">
+        <div className="section-head">
+          <h2>Featured clubs</h2>
+          <Link to="/clubs">View directory →</Link>
+        </div>
+        <State loading={clubs.isPending} error={clubs.error} empty={!featured?.length}>
+          <div className="cards">
+            {featured?.map((c) => (
+              <ClubCard key={c.id} club={c} />
+            ))}
+          </div>
+        </State>
+      </section>
+      <section className="wrap section">
+        <div className="section-head">
+          <h2>Upcoming events</h2>
+          <Link to="/events">Browse events →</Link>
+        </div>
+        <State loading={events.isPending} error={events.error} empty={!events.data?.length}>
+          <div className="cards">
+            {events.data?.slice(0, 3).map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </div>
+        </State>
+      </section>
+      <section className="wrap section faq" id="help">
+        <h2>First time here?</h2>
+        <details>
+          <summary>Which account do I need?</summary>
+          <p>
+            Students can <Link to="/register">create an account</Link> and verify their email. If you run a
+            club or coordinate its events, ask your campus administrator to assign you access, then use the
+            same <Link to="/login">sign-in page</Link>.
+          </p>
+        </details>
+        <details>
+          <summary>How do I join a club?</summary>
+          <p>Verify your student account and apply through the club directory.</p>
+        </details>
+        <details>
+          <summary>What if an event is full?</summary>
+          <p>
+            Register to join the waitlist. When a seat opens, the next student in line is promoted
+            automatically.
+          </p>
+        </details>
+      </section>
+    </>
+  )
+}
+export function Directory() {
+  const [input, setInput] = useState('')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
+  const [page, setPage] = useState(0)
+  const { profile } = useAuth()
+  const query = useQueryClient()
+  const clubs = useClubs(search, category, page)
+  const memberships = useQuery({
+    queryKey: ['memberships'],
+    queryFn: () => api<Membership[]>('/me/memberships'),
+    enabled: profile?.role === 'STUDENT',
+  })
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(input)
+      setPage(0)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [input])
+  const apply = useMutation({
+    mutationFn: (id: string) => api('/clubs/' + id + '/membership', 'POST'),
+    onSuccess: () => void query.invalidateQueries({ queryKey: ['memberships'] }),
+  })
+  return (
+    <section className="wrap section">
+      <h1>Club directory</h1>
+      <p className="lede">Find the people and projects you want to be part of.</p>
+      <div className="actions filters">
+        <label className="search">
+          <Search size={18} />
+          <input
+            aria-label="Search clubs"
+            placeholder="Search clubs"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Category"
+          value={category}
+          onChange={(e) => {
+            setCategory(e.target.value)
+            setPage(0)
+          }}
+        >
+          <option value="">All categories</option>
+          <option>Technical</option>
+          <option>Cultural</option>
+          <option>Social service</option>
+        </select>
+      </div>
+      {apply.isSuccess && (
+        <p className="state" role="status">
+          Application saved. Check your dashboard for its status.
+        </p>
+      )}
+      {apply.error && (
+        <p role="alert" className="error">
+          {apply.error.message}
+        </p>
+      )}
+      <State loading={clubs.isPending} error={clubs.error} empty={!clubs.data?.length}>
+        <div className="cards">
+          {clubs.data?.map((c) => (
+            <ClubCard key={c.id} club={c}>
+              {profile?.role === 'STUDENT' ? (
+                <MembershipAction
+                  membership={memberships.data?.find((item) => item.clubId === c.id)}
+                  pending={apply.isPending}
+                  apply={() => apply.mutate(c.id)}
+                />
+              ) : (
+                !profile && (
+                  <Button outlined asChild>
+                    <Link to="/login?next=/clubs">Sign in to join</Link>
+                  </Button>
+                )
+              )}
+            </ClubCard>
+          ))}
+        </div>
+      </State>
+      <div className="actions filters">
+        {page > 0 && (
+          <Button outlined onClick={() => setPage(page - 1)}>
+            Previous
+          </Button>
+        )}
+        {clubs.data?.length === 24 && (
+          <Button outlined onClick={() => setPage(page + 1)}>
+            Next
+          </Button>
+        )}
+      </div>
+    </section>
+  )
+}
+function MembershipAction({
+  membership,
+  pending,
+  apply,
+}: {
+  membership?: Membership
+  pending: boolean
+  apply: () => void
+}) {
+  if (membership) {
+    const label =
+      membership.status === 'JOINED'
+        ? 'Member'
+        : membership.status === 'PENDING'
+          ? 'Application pending'
+          : 'View application status'
+    return <Link to="/dashboard">{label}</Link>
+  }
+  return (
+    <Button outlined disabled={pending} onClick={apply}>
+      Apply to join
+    </Button>
+  )
+}
+
+export function Events() {
+  const { profile } = useAuth()
+  const { hash } = useLocation()
+  const query = useQueryClient()
+  const events = useEvents()
+  const [search, setSearch] = useState('')
+  const [openOnly, setOpenOnly] = useState(false)
+  const bookings = useQuery({
+    queryKey: ['bookings'],
+    queryFn: () => api<Booking[]>('/me/registrations'),
+    enabled: profile?.role === 'STUDENT',
+  })
+  useEffect(() => {
+    const selected = hash.slice(1)
+    if (!/^event-[0-9a-f-]{36}$/i.test(selected) || !events.isSuccess) return
+    const card = document.getElementById(selected)
+    card?.focus({ preventScroll: true })
+    card?.scrollIntoView({ block: 'center' })
+  }, [hash, events.isSuccess])
+  const register = useMutation({
+    mutationFn: (id: string) => api<Booking>('/events/' + id + '/registration', 'POST'),
+    onSuccess: (booking) => {
+      const event = events.data?.find((item) => item.id === booking.eventId)
+      if (event)
+        query.setQueryData<Booking[]>(['bookings'], (current) => [
+          ...(current ?? []).filter((item) => item.eventId !== booking.eventId),
+          { ...booking, title: event.title, startsAt: event.startsAt },
+        ])
+      void query.invalidateQueries({ queryKey: ['bookings'] })
+    },
+  })
+  const term = search.trim().toLocaleLowerCase()
+  const visible = events.data?.filter(
+    (event) =>
+      [event.title, event.clubName, event.category, event.venue]
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(term) &&
+      (!openOnly || Date.parse(event.deadline) > Date.now()),
+  )
+  return (
+    <section className="wrap section">
+      <h1>Campus events</h1>
+      <p className="lede">Find a workshop, meetup, or campus gathering and save your spot.</p>
+      <div className="actions filters event-filters">
+        <label className="search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            aria-label="Search events"
+            placeholder="Search events, clubs, or venues"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label>
+          <input
+            className="inline-check"
+            type="checkbox"
+            checked={openOnly}
+            onChange={(event) => setOpenOnly(event.target.checked)}
+          />{' '}
+          Open for registration
+        </label>
+      </div>
+      {register.data && (
+        <p className="state" role="status">
+          {register.data.status === 'WAITLISTED'
+            ? 'You joined the waitlist. We’ll notify you if a spot opens.'
+            : 'Your spot is confirmed.'}{' '}
+          <Link to="/dashboard">View my registrations</Link>
+        </p>
+      )}
+      <State loading={events.isPending} error={events.error}>
+        {!visible?.length ? (
+          <p className="state">
+            {events.data?.length
+              ? 'No events match your filters.'
+              : 'No upcoming events have been posted yet.'}
+          </p>
+        ) : (
+          <div className="cards">
+            {visible.map((event) => {
+              const closed = Date.parse(event.deadline) <= Date.now()
+              const booking = bookings.data?.find((item) => item.eventId === event.id)
+              return (
+                <EventCard key={event.id} event={event}>
+                  <small>Registration closes {time(event.deadline)}</small>
+                  <div className="actions event-actions">
+                    {booking?.status === 'REGISTERED' || booking?.status === 'WAITLISTED' ? (
+                      <Link to="/dashboard">
+                        {booking.status === 'REGISTERED' ? 'Registered' : 'On the waitlist'} · View my
+                        registration
+                      </Link>
+                    ) : closed ? (
+                      <span className="tag">Registration closed</span>
+                    ) : profile?.role === 'STUDENT' ? (
+                      <Button disabled={register.isPending} onClick={() => register.mutate(event.id)}>
+                        {register.isPending && register.variables === event.id
+                          ? 'Registering…'
+                          : 'Register for this event'}
+                      </Button>
+                    ) : (
+                      !profile && (
+                        <Button outlined asChild>
+                          <Link to={'/login?next=' + encodeURIComponent('/events#event-' + event.id)}>
+                            Sign in to register
+                          </Link>
+                        </Button>
+                      )
+                    )}
+                  </div>
+                  {register.error && register.variables === event.id && (
+                    <p className="error" role="alert">
+                      {register.error.message}
+                    </p>
+                  )}
+                </EventCard>
+              )
+            })}
+          </div>
+        )}
+      </State>
+    </section>
+  )
+}

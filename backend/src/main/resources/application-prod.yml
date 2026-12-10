@@ -1,0 +1,13 @@
+server:
+  forward-headers-strategy: framework
+spring:
+  mail:
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_TLS:true}
+      mail.smtp.starttls.required: ${SMTP_TLS:true}
+springdoc:
+  api-docs.enabled: ${PUBLIC_API_DOCS:false}
+  swagger-ui.enabled: ${PUBLIC_API_DOCS:false}
+clubconnect:
+  secure-cookie: true

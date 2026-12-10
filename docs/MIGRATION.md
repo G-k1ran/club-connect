@@ -1,0 +1,7 @@
+# Legacy audit and migration
+
+Baseline `839929e` is a single Java 21 Spring Boot 3.5.6 application with static HTML and JPA backed by MySQL. It has separate student and club signup, event management, registration, public event discovery and attendance. Its bundled ZIP contains Java and web sources. No SQL, CSV, JSON club catalogue or institution-verified contact records were found in the tracked tree or ZIP listing. The actual legacy database was never queried or modified.
+
+The legacy build succeeded with the wrapper. Its application-context test fails without MySQL because Hibernate cannot obtain JDBC metadata. Password handling and routes lack a production-ready authentication boundary, several endpoints expose or accept domain entities directly, frontend requests contain hardcoded localhost URLs, and production-style schema management is missing. The old worktree changes were archived using Git stash with untracked files included.
+
+V2 is a sibling application in `backend/` and `frontend/`. The legacy tree stays available for reference. V2 Flyway uses a separate PostgreSQL database. To migrate institutional records, first obtain a read-only export, verify sources and scope, map legacy primary keys to new IDs, validate and reconcile totals in staging, then import under a transaction. Do not import plaintext passwords. Re-invite affected users to verify email and create credentials before cutover.
