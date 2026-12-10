@@ -43,7 +43,7 @@ services:
       - key: BOOTSTRAP_INSTITUTION_NAME
         value: Chaitanya Bharathi Institute of Technology
       - key: BOOTSTRAP_INSTITUTION_EMAIL_DOMAIN
-        value: cbit.ac.in
+        value: ""
       - key: BOOTSTRAP_ADMIN_EMAIL
         sync: false
       - key: BOOTSTRAP_ADMIN_PASSWORD

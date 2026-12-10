@@ -37,11 +37,14 @@ class InstitutionBootstrap implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         if(slug.isBlank()&&name.isBlank()&&domain.isBlank()&&email.isBlank()&&password.isBlank())return;
         if(!slug.matches("[a-z0-9][a-z0-9-]{0,59}")||"demo".equals(slug)||name.isBlank()||name.length()>150
-                ||!domain.matches("[a-z0-9-]+(?:\\.[a-z0-9-]+)+")||domain.length()>120||!email.endsWith("@"+domain)
+                ||(!domain.isBlank()&&(!domain.matches("[a-z0-9-]+(?:\\.[a-z0-9-]+)+")||domain.length()>120))
+                ||!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||email.length()>254
+                ||(!domain.isBlank()&&!email.endsWith("@"+domain))
                 ||password.length()<18||password.getBytes(StandardCharsets.UTF_8).length>72)
             throw new IllegalStateException("Check the institution bootstrap variables and administrator credentials.");
         sql.sql("insert into institutions(id,slug,name,email_domain) values(:id,:s,:n,:d) on conflict do nothing")
-                .param("id",UUID.randomUUID()).param("s",slug).param("n",name).param("d",domain).update();
+                .param("id",UUID.randomUUID()).param("s",slug).param("n",name)
+                .param("d",domain.isBlank()?null:domain).update();
         UUID id=sql.sql("select id from institutions where slug=:s and email_domain=:d")
                 .param("s",slug).param("d",domain).query(UUID.class).optional()
                 .orElseThrow(()->new IllegalStateException("Bootstrap institution domain does not match its stored record."));
