@@ -1,0 +1,55 @@
+server:
+  port: ${PORT:8090}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  ai:
+    model:
+      chat: ${AI_CHAT_MODEL:none}
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat.options.model: ${OLLAMA_CHAT_MODEL:qwen2.5:1.5b}
+      init.pull-model-strategy: never
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/clubconnect}
+    username: ${DATABASE_USER:clubconnect}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      timeout: 2s
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_TLS:false}
+      mail.smtp.starttls.required: ${SMTP_TLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+management:
+  endpoints.web.exposure.include: health
+  health.redis.enabled: false
+clubconnect:
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+  jwt-secret: ${JWT_SECRET}
+  secure-cookie: ${SECURE_COOKIE:true}
+  smtp-from: ${SMTP_FROM:clubconnect@campus.example}
+  demo-password: ${DEMO_PASSWORD:}
