@@ -9,3 +9,9 @@ spring:
   data:
     redis:
       url: ${REDIS_URL}
+management:
+  health:
+    # SMTP is optional on the free deployment; missing mail credentials should
+    # not make the whole API fail Render's readiness check.
+    mail:
+      enabled: false
