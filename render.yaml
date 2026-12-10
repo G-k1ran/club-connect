@@ -1,0 +1,85 @@
+services:
+  - type: web
+    name: cbit-club-connect-api-gkiran
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    disk:
+      name: club-connect-uploads
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,render
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:InitialRAMPercentage=20 -XX:MaxRAMPercentage=65
+      - key: PUBLIC_URL
+        value: https://club-connect-gold.vercel.app
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: UPLOAD_DIRECTORY
+        value: /app/data/uploads
+      - key: DATABASE_URL
+        fromDatabase:
+          name: club-connect-postgres
+          property: connectionString
+      - key: DATABASE_USER
+        fromDatabase:
+          name: club-connect-postgres
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: club-connect-postgres
+          property: password
+      - key: REDIS_URL
+        fromService:
+          name: club-connect-redis
+          type: keyvalue
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BOOTSTRAP_INSTITUTION_SLUG
+        value: cbit
+      - key: BOOTSTRAP_INSTITUTION_NAME
+        value: Chaitanya Bharathi Institute of Technology
+      - key: BOOTSTRAP_INSTITUTION_EMAIL_DOMAIN
+        value: cbit.ac.in
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_AUTH
+        value: "true"
+      - key: SMTP_TLS
+        value: "true"
+      - key: SMTP_FROM
+        sync: false
+  - type: keyvalue
+    name: club-connect-redis
+    region: singapore
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot
+
+databases:
+  - name: club-connect-postgres
+    region: singapore
+    postgresMajorVersion: "17"
+    plan: 0.1c-256mb
+    databaseName: clubconnect
+    user: clubconnect
+    diskSizeGB: 1
+    ipAllowList: []

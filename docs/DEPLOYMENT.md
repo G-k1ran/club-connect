@@ -33,3 +33,26 @@ Restart the backend with those variables. Ollama can already be running as a des
 Use a dedicated managed or self-hosted PostgreSQL database and an application role, Redis on a private network with authentication, a verified SMTP sender, and HTTPS at the edge. Set `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET`, `PUBLIC_URL`, `SECURE_COOKIE=true`, and the SMTP and Redis variables. Use `SPRING_PROFILES_ACTIVE=prod` and keep the dev profile disabled. Mount persistent private storage at the configured `UPLOAD_DIRECTORY`. At first startup, provision the institution with `BOOTSTRAP_INSTITUTION_SLUG`, `BOOTSTRAP_INSTITUTION_NAME`, `BOOTSTRAP_INSTITUTION_EMAIL_DOMAIN`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD`. Remove bootstrap secrets from the deployment environment after successful initialization. Build the frontend with the matching `VITE_INSTITUTION` slug. Use a reverse proxy that forwards WebSocket upgrades and does not log ticket query strings.
 
 The provided Compose stack is a local development configuration. Review migration, restore, access logs, mail delivery, version pinning, dependency security and health monitoring before exposing a real campus deployment.
+
+## Vercel frontend with a hosted Java backend
+
+1. Deploy the Java service with repository root as the Docker build context, `backend/Dockerfile` as the Dockerfile, and `/actuator/health` as the health path. Configure PostgreSQL, Redis, SMTP, and private persistent upload storage before inviting real users.
+2. Once the backend has a public HTTPS URL, run `node scripts/configure-vercel.mjs https://YOUR-BACKEND` from the repository root. This creates the Vercel API proxy and React route fallback. Use `--print` to inspect the generated configuration without creating a file.
+3. In Vercel, import the GitHub repository with `frontend` as its Root Directory, select Vite, and set `VITE_INSTITUTION` to the same slug as the backend institution. Set backend `PUBLIC_URL` to the chosen frontend origin so verification and password-reset links return to the hosted site.
+4. Verify registration and email delivery, sign-in and refresh cookies, booking and cancellations, authenticated uploads, and notification delivery on the hosted deployment. Notifications already poll in the background when a WebSocket connection is unavailable.
+
+### Public frontend preview
+
+For a deployment before the backend is available, set `VITE_FRONTEND_PREVIEW=true` at build time. This shows the visitor guide and service status without presenting sign-in forms or requesting data from an unavailable API. A Vercel build with this setting needs a React route fallback but no API rewrite. Set up the backend and its API rewrite, then remove the preview flag and redeploy to enable the full application.
+
+## Render backend blueprint
+
+The root `render.yaml` describes the Spring Boot Docker service, PostgreSQL, Redis, and a persistent uploads disk in Singapore. The `render` Spring profile adapts Render's PostgreSQL connection string for JDBC. It uses the production security profile, creates a CBIT institution and a generated-password administrator, and does not create demo accounts.
+
+1. Push the repository to GitHub and open [Render New Blueprint](https://dashboard.render.com/blueprints/new). Connect `G-k1ran/club-connect` and select the `main` branch.
+2. Review the resource plan and monthly estimate in Render before creating it. The current minimum configuration is approximately $23.25/month before tax or usage adjustments: $7 for the always-on 512 MB web service, $6 for PostgreSQL, $10 for persistent 256 MB Redis, and about $0.25 for the uploads disk. Render can change prices; verify the checkout estimate.
+3. At blueprint creation, supply `BOOTSTRAP_ADMIN_EMAIL` using a real CBIT address ending in `@cbit.ac.in`, plus SMTP host, username, password, and verified sender values from an email provider. Keep generated secrets in Render. Do not paste credentials into GitHub or chat. Without valid SMTP credentials, student verification and password reset emails cannot be delivered.
+4. Wait for `/actuator/health` to pass and copy the service's public HTTPS URL. In the Vercel frontend root, create the API proxy with `node scripts/configure-vercel.mjs https://YOUR-RENDER-SERVICE.onrender.com`. Set `VITE_INSTITUTION=cbit`, remove preview mode, and redeploy the full React application.
+5. Verify the public club listing, account registration and actual inbox verification, role-scoped sign-in, bookings, cancellation, QR check-in, certificate verification, upload persistence and logout. Keep the initial administrator password private and change it after first sign-in.
+
+The Render blueprint provisions paid resources only when you create it from the Render dashboard. Free Render Postgres expires after 30 days and is unsuitable for the live database. A frontend preview by itself does not make authentication or booking available.

@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    # Render provides postgresql://; the Spring JDBC driver expects jdbc:postgresql://.
+    url: jdbc:${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+  data:
+    redis:
+      url: ${REDIS_URL}
