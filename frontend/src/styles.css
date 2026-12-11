@@ -1198,7 +1198,7 @@ footer:has(+ *) {
   content: '';
   position: fixed;
   z-index: 0;
-  inset: -12px;
+  inset: 0;
   pointer-events: none;
   opacity: 0.32;
   transform: translate3d(var(--scene-x, 0), var(--scene-y, 0), 0);

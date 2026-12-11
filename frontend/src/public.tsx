@@ -500,7 +500,9 @@ export function Events() {
           <p className="state">
             {events.data?.length
               ? 'No events match your filters.'
-              : 'No upcoming events have been posted yet.'}
+              : term
+                ? 'No upcoming events match your search.'
+                : 'No upcoming events have been posted yet.'}
           </p>
         ) : (
           <div className="cards">
