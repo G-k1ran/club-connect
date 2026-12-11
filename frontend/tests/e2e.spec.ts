@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
 
 test('public directory shows CBIT clubs and filters the real directory', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: /Find your people/ })).toBeVisible()
   await page.getByRole('link', { name: 'Explore the campus' }).click()
+  await expect(page).toHaveURL(/\/clubs$/)
+  await expect(page.getByRole('heading', { name: 'Club directory' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Chaitanya Chaaya' })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Search clubs' }).fill('ASME')
+  await page.getByRole('searchbox', { name: 'Search clubs' }).fill('ASME')
   await expect(page.getByRole('heading', { name: /ASME/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'ASTRA' })).toHaveCount(0)
 })
@@ -25,7 +27,7 @@ test('club cards align their actions and use a responsive column grid', async ({
 })
 
 test('signed-out dashboard sends visitors to sign in', async ({ page }) => {
-  await page.goto('/dashboard')
+  await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
   await expect(page.getByLabel('Email address')).toBeVisible()
@@ -33,7 +35,7 @@ test('signed-out dashboard sends visitors to sign in', async ({ page }) => {
 })
 
 test('homepage quick actions remain available and the page fits mobile screens', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('complementary', { name: 'Quick actions' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Join a club/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -42,7 +44,7 @@ test('homepage quick actions remain available and the page fits mobile screens',
 })
 
 test('calendar navigation and view controls respond to input', async ({ page }) => {
-  await page.goto('/calendar')
+  await page.goto('/calendar', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: 'Campus calendar' })).toBeVisible()
   const period = page.locator('.section-head h2')
   const initialPeriod = await period.textContent()
@@ -56,7 +58,7 @@ test('calendar navigation and view controls respond to input', async ({ page }) 
 })
 
 test('public search and responsive navigation use live club data', async ({ page }) => {
-  await page.goto('/search')
+  await page.goto('/search', { waitUntil: 'domcontentloaded' })
   await page.getByRole('textbox', { name: 'Search campus' }).fill('Chaitanya')
   await expect(page.getByRole('heading', { name: 'Chaitanya Chaaya' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -65,7 +67,7 @@ test('public search and responsive navigation use live club data', async ({ page
 })
 
 test('event search explains empty results and More opens navigation', async ({ page }) => {
-  await page.goto('/events')
+  await page.goto('/events', { waitUntil: 'domcontentloaded' })
   const search = page.getByRole('textbox', { name: 'Search events' })
   const initialEvents = await page.locator('.event-card h3').allTextContents()
   await search.fill('no matching event search term')
