@@ -76,6 +76,11 @@ class AttachmentController {
     private void authorize(Account user,Kind kind,UUID target,boolean upload) {
         if(kind==Kind.AVATAR){
             if(user.getId().equals(target))return;
+            if(!upload){
+                boolean visible=sql.sql("select exists(select 1 from accounts where id=:id and institution_id=:i and enabled and verified)")
+                        .param("id",target).param("i",user.getInstitutionId()).query(Boolean.class).single();
+                if(visible)return;
+            }
             throw error(HttpStatus.NOT_FOUND,"Attachment not found.");
         }
         String lookup=switch(kind){

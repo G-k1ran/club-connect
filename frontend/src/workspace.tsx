@@ -18,7 +18,7 @@ import { ThemeButton } from './public'
 import { AttendanceTools, StudentProgress } from './attendance'
 import { Recommendations } from './discovery'
 import { FeedbackSummary } from './community'
-import { Attachment } from './attachments'
+import { Attachment, Avatar } from './attachments'
 
 export function Workspace() {
   const { ready, profile, update } = useAuth()
@@ -63,8 +63,13 @@ export function Workspace() {
           )}
         </nav>
         <div className="sidebar-end">
-          <strong>{profile.displayName}</strong>
-          <small>{pretty(profile.role)}</small>
+          <div className="workspace-identity">
+            <Avatar accountId={profile.id} name={profile.displayName} size={38} />
+            <div>
+              <strong>{profile.displayName}</strong>
+              <small>{pretty(profile.role)}</small>
+            </div>
+          </div>
           <Button outlined disabled={logout.isPending} onClick={() => logout.mutate()}>
             <LogOut size={16} /> Sign out
           </Button>
@@ -83,7 +88,10 @@ export function Workspace() {
             <Menu size={20} />
           </Button>
           <span>{profile.role === 'STUDENT' ? 'My campus' : pretty(profile.role) + ' workspace'}</span>
-          <ThemeButton />
+          <div className="workspace-top-actions">
+            <Avatar accountId={profile.id} name={profile.displayName} size={36} />
+            <ThemeButton />
+          </div>
         </header>
         <main className="workspace-main">
           <Outlet />
@@ -457,8 +465,16 @@ function ClubEditor({ club }: { club: Club }) {
           Feature this club in discovery
         </span>
       </label>
-      {save.error && <p className="error" role="alert">{save.error.message}</p>}
-      {saved && <p className="state" role="status">Club information saved.</p>}
+      {save.error && (
+        <p className="error" role="alert">
+          {save.error.message}
+        </p>
+      )}
+      {saved && (
+        <p className="state" role="status">
+          Club information saved.
+        </p>
+      )}
       <Button disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save club information'}</Button>
     </form>
   )

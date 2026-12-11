@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, time } from './api'
 import { Button, State, useAuth } from './ui'
+import { Avatar } from './attachments'
 
 type Post = {
   id: string
@@ -16,7 +17,7 @@ type Post = {
   createdAt: string
   reactions: number
 }
-type Comment = { id: string; body: string; author: string; createdAt: string }
+type Comment = { id: string; body: string; author: string; authorId: string; createdAt: string }
 type Access = { canPost: boolean; canModerate: boolean }
 
 export function Discussions() {
@@ -208,9 +209,12 @@ function DiscussionPost({
         <h2>{post.title}</h2>
         {post.pinned && <span className="tag">Pinned</span>}
       </div>
-      <small>
-        {post.author} · {time(post.createdAt)} · {post.publicVisible ? 'Campus' : 'Club only'}
-      </small>
+      <div className="author-line">
+        <Avatar accountId={post.authorId} name={post.author} size={30} />
+        <small>
+          {post.author} · {time(post.createdAt)} · {post.publicVisible ? 'Campus' : 'Club only'}
+        </small>
+      </div>
       <p>{post.body}</p>
       <div className="actions">
         <Button outlined onClick={() => setExpanded(!expanded)}>
@@ -289,9 +293,12 @@ function DiscussionPost({
           <State loading={comments.isPending} error={comments.error} empty={!comments.data?.length}>
             {comments.data?.map((c) => (
               <div className="row" key={c.id}>
-                <div>
-                  <strong>{c.author}</strong>
-                  <p>{c.body}</p>
+                <div className="author-line">
+                  <Avatar accountId={c.authorId} name={c.author} size={30} />
+                  <div>
+                    <strong>{c.author}</strong>
+                    <p>{c.body}</p>
+                  </div>
                 </div>
                 <small>{time(c.createdAt)}</small>
               </div>

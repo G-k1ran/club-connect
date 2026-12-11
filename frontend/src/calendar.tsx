@@ -16,6 +16,10 @@ const escape = (s: string) =>
     .replaceAll(',', '\\,')
     .replaceAll(';', '\\;')
 const icsDate = (text: string) => new Date(text).toISOString().replace(/[-:]|\.\d{3}/g, '')
+const clockTime = (text: string) =>
+  new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(
+    new Date(text),
+  )
 export function exportEvent(event: Event) {
   const lines = [
     'BEGIN:VCALENDAR',
@@ -29,6 +33,11 @@ export function exportEvent(event: Event) {
     'SUMMARY:' + escape(event.title),
     'LOCATION:' + escape(event.venue),
     'DESCRIPTION:' + escape(event.description),
+    'BEGIN:VALARM',
+    'TRIGGER:-PT30M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Club Connect event starts in 30 minutes',
+    'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
   ]
@@ -189,6 +198,7 @@ export function Calendar() {
                     .map((e) => (
                       <button key={e.id} onClick={() => setSelected(e)}>
                         {e.title}
+                        <small>{clockTime(e.startsAt)} IST</small>
                       </button>
                     ))}
                 </div>
@@ -205,11 +215,12 @@ export function Calendar() {
           </p>
           <p>{selected.description}</p>
           <div className="actions">
-            <Button onClick={() => exportEvent(selected)}>Download ICS</Button>
+            <Button onClick={() => exportEvent(selected)}>Add to calendar</Button>
             <Button outlined onClick={() => setSelected(null)}>
               Close details
             </Button>
           </div>
+          <small>The calendar file includes a reminder 30 minutes before the event.</small>
         </div>
       )}
     </section>

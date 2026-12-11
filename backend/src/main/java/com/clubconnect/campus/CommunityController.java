@@ -109,7 +109,7 @@ class CommunityController {
     List<Comment> comments(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id) {
         accessible(actor(jwt),id);
         return sql.sql("""
-                select c.id,c.body,c.created_at,a.display_name as author from discussion_comments c
+                select c.id,c.body,c.created_at,a.display_name as author,a.id as author_id from discussion_comments c
                 join accounts a on a.id=c.author_id where c.post_id=:p order by c.created_at limit 100
                 """).param("p",id).query(Comment.class).list();
     }
@@ -213,7 +213,7 @@ class CommunityController {
     record Access(boolean canPost,boolean canModerate) {}
     record Visibility(UUID clubId,UUID authorId,boolean publicVisible) {}
     record PostInput(@NotBlank @Size(max=140) String title,@NotBlank @Size(max=4000) String body,boolean publicVisible) {}
-    record Comment(UUID id,String body,OffsetDateTime createdAt,String author) {}
+    record Comment(UUID id,String body,OffsetDateTime createdAt,String author,UUID authorId) {}
     record CommentInput(@NotBlank @Size(max=2000) String body) {}
     record Reaction(@NotNull Boolean active) {}
     record Report(@NotBlank @Size(max=500) String reason) {}

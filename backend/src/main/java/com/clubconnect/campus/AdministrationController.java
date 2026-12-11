@@ -25,8 +25,17 @@ class AdministrationController {
     List<AccountRow> accounts(@AuthenticationPrincipal Jwt jwt) {
         Account admin=admin(jwt);
         return sql.sql("""
-                select id,email,display_name,role,enabled,verified from accounts
-                where institution_id=:i order by display_name,id limit 100
+                select a.id,a.email,a.display_name,a.role,a.enabled,a.verified,
+                       coalesce(x.club_access_count,0) as club_access_count,
+                       coalesce(x.club_access,'') as club_access
+                from accounts a
+                left join lateral (
+                    select count(*)::integer as club_access_count,
+                           string_agg(c.name,', ' order by c.name) as club_access
+                    from club_assignments ca join clubs c on c.id=ca.club_id and c.institution_id=ca.institution_id
+                    where ca.account_id=a.id and ca.institution_id=a.institution_id
+                ) x on true
+                where a.institution_id=:i order by a.display_name,a.id
                 """).param("i",admin.getInstitutionId()).query(AccountRow.class).list();
     }
 
@@ -34,8 +43,12 @@ class AdministrationController {
     List<AuditRow> audit(@AuthenticationPrincipal Jwt jwt) {
         Account admin=admin(jwt);
         return sql.sql("""
-                select l.action,l.target_id,l.created_at,l.request_id,a.display_name as actor
+                select l.action,l.target_id,
+                       coalesce(target_account.email,target_club.name,l.target_id::text) as target,
+                       l.detail,l.created_at,l.request_id,a.display_name as actor
                 from audit_logs l join accounts a on a.id=l.actor_id
+                left join accounts target_account on target_account.id=l.target_id and target_account.institution_id=l.institution_id
+                left join clubs target_club on target_club.id=l.target_id and target_club.institution_id=l.institution_id
                 where l.institution_id=:i order by l.created_at desc limit 100
                 """).param("i",admin.getInstitutionId()).query(AuditRow.class).list();
     }
@@ -49,7 +62,7 @@ class AdministrationController {
         sql.sql("insert into clubs(id,institution_id,name,description,category) values(:id,:i,:n,:d,:c)")
                 .param("id",id).param("i",admin.getInstitutionId()).param("n",input.name().strip())
                 .param("d",input.description()).param("c",input.category().strip()).update();
-        log(admin,"CLUB_CREATED",id);
+        log(admin,"CLUB_CREATED",id,"Created club "+input.name().strip()+".");
         return Map.of("id",id);
     }
 
@@ -65,7 +78,7 @@ class AdministrationController {
                 .param("c",input.category().strip()).param("f",input.featured())
                 .param("id",id).param("i",admin.getInstitutionId()).update();
         if(changed==0) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Club not found.");
-        log(admin,"CLUB_UPDATED",id);
+        log(admin,"CLUB_UPDATED",id,"Updated club name, category, description, or featured status.");
     }
 
     @PutMapping("/accounts/{id}")
@@ -85,7 +98,7 @@ class AdministrationController {
         sql.sql("update accounts set role=:r,enabled=:e where id=:id").param("r",input.role().name())
                 .param("e",input.enabled()).param("id",id).update();
         sql.sql("update auth_sessions set revoked_at=now() where account_id=:id and revoked_at is null").param("id",id).update();
-        log(admin,"ACCOUNT_ACCESS_UPDATED",id);
+        log(admin,"ACCOUNT_ACCESS_UPDATED",id,"Set role to "+input.role().name()+"; enabled="+input.enabled()+".");
     }
 
     @PutMapping("/clubs/{id}/assignments/{account}")
@@ -107,7 +120,14 @@ class AdministrationController {
             sql.sql("delete from club_assignments where institution_id=:i and club_id=:c and account_id=:a")
                     .param("i",admin.getInstitutionId()).param("c",id).param("a",account).update();
         }
-        log(admin,input.assigned()?"CLUB_SCOPE_GRANTED":"CLUB_SCOPE_REVOKED",account);
+        String clubName=sql.sql("select name from clubs where id=:c and institution_id=:i")
+                .param("c",id).param("i",admin.getInstitutionId()).query(String.class).optional()
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Club not found."));
+        String email=sql.sql("select email from accounts where id=:a and institution_id=:i")
+                .param("a",account).param("i",admin.getInstitutionId()).query(String.class).optional()
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Account not found."));
+        log(admin,input.assigned()?"CLUB_SCOPE_GRANTED":"CLUB_SCOPE_REVOKED",account,
+                (input.assigned()?"Granted":"Revoked")+" "+clubName+" access for "+email+".");
     }
 
     private Account admin(Jwt jwt) {
@@ -117,13 +137,19 @@ class AdministrationController {
     }
 
     private void log(Account actor,String action,UUID target) {
-        sql.sql("insert into audit_logs(id,institution_id,actor_id,action,target_id,request_id) values(:id,:i,:a,:s,:t,:requestId)")
-                .param("id",UUID.randomUUID()).param("i",actor.getInstitutionId()).param("a",actor.getId())
-                .param("s",action).param("t",target).param("requestId",org.slf4j.MDC.get("requestId")).update();
+        log(actor,action,target,null);
     }
 
-    record AccountRow(UUID id,String email,String displayName,String role,boolean enabled,boolean verified) {}
-    record AuditRow(String action,UUID targetId,OffsetDateTime createdAt,String requestId,String actor) {}
+    private void log(Account actor,String action,UUID target,String detail) {
+        sql.sql("insert into audit_logs(id,institution_id,actor_id,action,target_id,detail,request_id) values(:id,:i,:a,:s,:t,:detail,:requestId)")
+                .param("id",UUID.randomUUID()).param("i",actor.getInstitutionId()).param("a",actor.getId())
+                .param("s",action).param("t",target).param("detail",detail)
+                .param("requestId",org.slf4j.MDC.get("requestId")).update();
+    }
+
+    record AccountRow(UUID id,String email,String displayName,String role,boolean enabled,boolean verified,
+                      int clubAccessCount,String clubAccess) {}
+    record AuditRow(String action,UUID targetId,String target,String detail,OffsetDateTime createdAt,String requestId,String actor) {}
     record ClubInput(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,@NotBlank @Size(max=50) String category) {}
     record ClubEdit(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,
                     @NotBlank @Size(max=50) String category,boolean featured) {}

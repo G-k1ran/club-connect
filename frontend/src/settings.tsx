@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, pretty, time, type Club, type Role } from './api'
 import { Button, State, useAuth } from './ui'
-import { Attachment } from './attachments'
+import { Attachment, Avatar } from './attachments'
 
 type Person = { displayName: string; email: string; department?: string; interests?: string }
 type Account = {
@@ -13,11 +13,21 @@ type Account = {
   role: Role
   enabled: boolean
   verified: boolean
+  clubAccessCount: number
+  clubAccess: string
 }
-type Audit = { action: string; targetId: string; createdAt: string; actor: string }
+type Audit = {
+  action: string
+  targetId: string
+  target: string
+  detail?: string
+  createdAt: string
+  actor: string
+}
 
 export function ProfileSettings() {
   const { profile } = useAuth()
+  const cache = useQueryClient()
   const query = useQuery({ queryKey: ['profile'], queryFn: () => api<Person>('/me/profile') })
   return (
     <>
@@ -29,7 +39,17 @@ export function ProfileSettings() {
       {profile && (
         <div className="card manage">
           <h2>Profile picture</h2>
-          <Attachment kind="AVATAR" target={profile.id} label="profile image" upload />
+          <div className="profile-photo-preview">
+            <Avatar accountId={profile.id} name={profile.displayName} size={84} />
+            <p>Shown across your signed-in Club Connect pages.</p>
+          </div>
+          <Attachment
+            kind="AVATAR"
+            target={profile.id}
+            label="profile image"
+            upload
+            onUploaded={() => void cache.invalidateQueries({ queryKey: ['avatar', profile.id] })}
+          />
         </div>
       )}
       <AccountSecurity />
@@ -91,6 +111,7 @@ export function Administration() {
 }
 function AdminTools() {
   const query = useQueryClient()
+  const [accountSearch, setAccountSearch] = useState('')
   const accounts = useQuery({
     queryKey: ['admin-accounts'],
     queryFn: () => api<Account[]>('/admin/accounts'),
@@ -116,8 +137,16 @@ function AdminTools() {
   const assign = useMutation({
     mutationFn: ({ club, account, assigned }: { club: string; account: string; assigned: boolean }) =>
       api('/admin/clubs/' + club + '/assignments/' + account, 'PUT', { assigned }),
-    onSuccess: auditChanged,
+    onSuccess: () => {
+      void query.invalidateQueries({ queryKey: ['admin-accounts'] })
+      auditChanged()
+    },
   })
+  const visibleAccounts = accounts.data?.filter((a) =>
+    (a.displayName + ' ' + a.email + ' ' + a.role + ' ' + a.clubAccess)
+      .toLowerCase()
+      .includes(accountSearch.toLowerCase().trim()),
+  )
   const eligible = accounts.data?.filter(
     (a) => a.verified && a.enabled && ['CLUB_HEAD', 'FACULTY_COORDINATOR'].includes(a.role),
   )
@@ -193,7 +222,7 @@ function AdminTools() {
               <select name="account" required>
                 {eligible.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.displayName}
+                    {a.displayName} · {a.email} · {a.clubAccessCount} clubs
                   </option>
                 ))}
               </select>
@@ -216,14 +245,28 @@ function AdminTools() {
         )}
       </section>
       <section className="card manage">
-        <h2>Accounts</h2>
+        <div className="section-head">
+          <div>
+            <h2>Account directory</h2>
+            <p>Search verified and unverified accounts, see current club access, and update roles.</p>
+          </div>
+          <label className="admin-account-search">
+            <span className="sr-only">Search accounts</span>
+            <input
+              type="search"
+              value={accountSearch}
+              onChange={(event) => setAccountSearch(event.target.value)}
+              placeholder="Search name, email, role, or club"
+            />
+          </label>
+        </div>
         {update.error && (
           <p className="error" role="alert">
             {update.error.message}
           </p>
         )}
-        <State loading={accounts.isPending} error={accounts.error} empty={!accounts.data?.length}>
-          {accounts.data?.map((a) => (
+        <State loading={accounts.isPending} error={accounts.error} empty={!visibleAccounts?.length}>
+          {visibleAccounts?.map((a) => (
             <AccountEntry
               key={a.id + a.role + String(a.enabled)}
               account={a}
@@ -241,8 +284,9 @@ function AdminTools() {
               <div>
                 <strong>{pretty(a.action)}</strong>
                 <small>
-                  {a.actor} · {a.targetId}
+                  {a.actor} · {a.target}
                 </small>
+                {a.detail && <small>{a.detail}</small>}
               </div>
               <small>{time(a.createdAt)}</small>
             </div>
@@ -268,7 +312,11 @@ function AccountEntry({
       <div>
         <strong>{account.displayName}</strong>
         <small>
-          {account.email} · {account.verified ? 'Verified' : 'Unverified'}
+          {account.email} · {account.verified ? 'Verified' : 'Unverified'} ·{' '}
+          {account.enabled ? 'Active' : 'Disabled'}
+        </small>
+        <small>
+          Club access ({account.clubAccessCount}): {account.clubAccess || 'None assigned'}
         </small>
       </div>
       {account.role === 'SUPER_ADMIN' ? (
