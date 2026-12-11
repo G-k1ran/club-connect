@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, pretty, type Club } from './api'
 import { Button, State, useAuth } from './ui'
-import { Attachment } from './attachments'
+import { Attachment, ClubLogo } from './attachments'
 
 type Request = {
   id: string
@@ -33,6 +33,7 @@ export function Finance() {
       </p>
     )
   const id = selected || clubs.data?.[0]?.id
+  const selectedClub = clubs.data?.find((club) => club.id === id)
   return (
     <>
       <h1>Club budgets</h1>
@@ -58,12 +59,12 @@ export function Finance() {
             </select>
           </label>
         </div>
-        {id && <Ledger key={id + year} id={id} year={year} />}
+        {id && <Ledger key={id + year} id={id} name={selectedClub?.name ?? 'Club'} year={year} />}
       </State>
     </>
   )
 }
-function Ledger({ id, year }: { id: string; year: number }) {
+function Ledger({ id, name, year }: { id: string; name: string; year: number }) {
   const { profile } = useAuth()
   const client = useQueryClient()
   const path = '/management/clubs/' + id + '/finance'
@@ -90,7 +91,12 @@ function Ledger({ id, year }: { id: string; year: number }) {
   return (
     <section className="card manage">
       <div className="section-head">
-        <h2>{year} budget</h2>
+        <div className="club-name-line">
+          <ClubLogo clubId={id} name={name} size={42} />
+          <h2>
+            {name} · {year} budget
+          </h2>
+        </div>
         <Button outlined disabled={csv.isPending} onClick={() => csv.mutate()}>
           Export CSV
         </Button>

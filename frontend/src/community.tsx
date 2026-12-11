@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, time } from './api'
 import { Button, State, useAuth } from './ui'
-import { Avatar } from './attachments'
+import { Avatar, ClubLogo } from './attachments'
 
 type Post = {
   id: string
@@ -43,7 +43,10 @@ export function Discussions() {
   }
   return (
     <section className="wrap section">
-      <h1>Club discussions</h1>
+      <h1 className="club-name-line">
+        <ClubLogo clubId={id} name="Club discussions" size={52} />
+        Club discussions
+      </h1>
       <p className="lede">Talk with members and follow club announcements.</p>
       {!ready ? (
         <p>Restoring your session…</p>

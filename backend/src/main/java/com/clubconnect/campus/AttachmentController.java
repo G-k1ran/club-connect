@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import javax.imageio.ImageIO;
 import java.io.*;
+import java.nio.file.NoSuchFileException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -41,10 +42,11 @@ class AttachmentController {
         String mime=check(kind,body,file.getContentType());
         Metadata old=find(kind,target,true).orElse(null);
         var id=UUID.randomUUID();
-        store.put(id,body);
+        boolean persistentLogo=kind==Kind.CLUB_LOGO;
+        if(!persistentLogo)store.put(id,body);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override public void afterCompletion(int status) {
-                UUID remove=status==STATUS_COMMITTED?(old==null?null:old.id()):id;
+                UUID remove=persistentLogo?null:(status==STATUS_COMMITTED?(old==null?null:old.id()):id);
                 if(remove!=null)try{store.remove(remove);}catch(IOException e){
                     org.slf4j.LoggerFactory.getLogger(AttachmentController.class).warn("Could not clean attachment object {}",remove);
                 }
@@ -55,17 +57,48 @@ class AttachmentController {
                 insert into file_metadata(id,institution_id,owner_id,target_id,kind,mime,bytes) values(:id,:i,:o,:t,:k,:m,:b)
                 """).param("id",id).param("i",user.getInstitutionId()).param("o",user.getId()).param("t",target)
                 .param("k",kind.name()).param("m",mime).param("b",body.length).update();
+        if(persistentLogo){
+            int updated=sql.sql("update clubs set logo_data=:data,logo_mime=:mime where id=:id and institution_id=:i")
+                    .param("data",body).param("mime",mime).param("id",target).param("i",user.getInstitutionId()).update();
+            if(updated!=1)throw error(HttpStatus.NOT_FOUND,"Club not found.");
+        }
         return new Metadata(id,mime,body.length);
     }
 
     @GetMapping("/{kind}/{target}")
     ResponseEntity<byte[]> download(@AuthenticationPrincipal Jwt jwt,@PathVariable Kind kind,@PathVariable UUID target) throws IOException {
-        authorize(campus.account(jwt.getSubject()),kind,target,false);
+        Account user=campus.account(jwt.getSubject());
+        authorize(user,kind,target,false);
+        if(kind==Kind.CLUB_LOGO){
+            ClubImage logo=clubImage(user.getInstitutionId(),target).orElseThrow(()->error(HttpStatus.NOT_FOUND,"No file has been uploaded."));
+            String extension="image/png".equals(logo.mime())?"png":"jpg";
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore())
+                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"club-logo."+extension+"\"").body(logo.data());
+        }
         var metadata=find(kind,target,false).orElseThrow(()->error(HttpStatus.NOT_FOUND,"No file has been uploaded."));
         String ext=switch(metadata.mime()){case "image/png" -> "png";case "image/jpeg" -> "jpg";default -> "pdf";};
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\""+kind.name().toLowerCase(Locale.ROOT)+"."+ext+"\"")
                 .body(store.get(metadata.id()));
+    }
+
+    @GetMapping("/public/{slug}/clubs/{target}/logo")
+    ResponseEntity<byte[]> publicClubLogo(@PathVariable String slug,@PathVariable UUID target) throws IOException {
+        UUID institution=campus.institution(slug);
+        var logo=clubImage(institution,target).orElseThrow(()->error(HttpStatus.NOT_FOUND,"Club logo not found."));
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(logo.mime())).cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION,"inline; filename=\"club-logo\"")
+                .body(logo.data());
+    }
+
+    private Optional<ClubImage> clubImage(UUID institution,UUID target) throws IOException {
+        var logo=sql.sql("select logo_data as data,logo_mime as mime from clubs where id=:id and institution_id=:i and logo_data is not null")
+                .param("id",target).param("i",institution).query(ClubImage.class).optional();
+        if(logo.isPresent())return logo;
+        var legacy=find(Kind.CLUB_LOGO,target,false);
+        if(legacy.isEmpty())return Optional.empty();
+        try{return Optional.of(new ClubImage(store.get(legacy.get().id()),legacy.get().mime()));}
+        catch(NoSuchFileException missing){return Optional.empty();}
     }
 
     private Optional<Metadata> find(Kind kind,UUID target,boolean lock) {
@@ -134,5 +167,6 @@ class AttachmentController {
     private static ResponseStatusException error(HttpStatus status,String detail){return new ResponseStatusException(status,detail);}
     enum Kind { RESUME,RECEIPT,AVATAR,CLUB_LOGO,CLUB_COVER,EVENT_BANNER }
     record Metadata(UUID id,String mime,int bytes) {}
+    record ClubImage(byte[] data,String mime) {}
     record Scope(UUID clubId,UUID accountId) {}
 }

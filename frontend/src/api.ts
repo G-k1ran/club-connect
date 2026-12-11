@@ -19,7 +19,15 @@ export type Event = {
   status: string
   decisionNote?: string
 }
-export type Booking = { eventId: string; status: string; title: string; startsAt: string; reason?: string }
+export type Booking = {
+  eventId: string
+  clubId?: string
+  clubName?: string
+  status: string
+  title: string
+  startsAt: string
+  reason?: string
+}
 export type Membership = { clubId: string; name: string; status: string }
 export type Application = { clubId: string; accountId: string; displayName: string; clubName: string }
 export type Notice = { id: string; message: string; createdAt: string; readAt?: string }
@@ -51,6 +59,7 @@ export async function api<T = void>(
 ): Promise<T> {
   const protectedPath =
     !path.startsWith('/public/') &&
+    !path.startsWith('/attachments/public/') &&
     (!path.startsWith('/auth/') || /^\/auth\/(sessions|password|me)(\/|$)/.test(path))
   const request = () =>
     fetch('/api/v1' + path, {
@@ -85,7 +94,11 @@ export async function api<T = void>(
               : 'The request could not be completed. Check your information and try again.'),
     )
   }
-  if (/^(application\/(pdf|octet-stream)|text\/csv)/.test(r.headers.get('content-type') ?? ''))
+  if (
+    /^(application\/(pdf|octet-stream)|text\/csv|image\/(png|jpeg|webp))/.test(
+      r.headers.get('content-type') ?? '',
+    )
+  )
     return (await r.blob()) as T
   return r.status === 204 || r.status === 202 ? (undefined as T) : (r.json() as Promise<T>)
 }

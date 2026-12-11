@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, institution, time, type Booking, type Event } from './api'
 import { Button, State, useAuth } from './ui'
+import { ClubLogo } from './attachments'
 const DAY = 86400000
 const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const key = (date: Date) => date.toISOString().slice(0, 10)
@@ -154,9 +155,14 @@ export function Calendar() {
             {filtered.length ? (
               filtered.map((e) => (
                 <div className="row" key={e.id}>
-                  <div>
-                    <strong>{e.title}</strong>
-                    <small>{time(e.startsAt)}</small>
+                  <div className="club-name-line">
+                    <ClubLogo clubId={e.clubId} name={e.clubName} size={34} />
+                    <div>
+                      <strong>{e.title}</strong>
+                      <small>
+                        {e.clubName} · {time(e.startsAt)}
+                      </small>
+                    </div>
                   </div>
                   <Button outlined onClick={() => setSelected(e)}>
                     Details
@@ -197,7 +203,10 @@ export function Calendar() {
                     .filter((e) => campusDay(e.startsAt) === key(date))
                     .map((e) => (
                       <button key={e.id} onClick={() => setSelected(e)}>
-                        {e.title}
+                        <span className="calendar-event-title">
+                          <ClubLogo clubId={e.clubId} name={e.clubName} size={22} />
+                          {e.title}
+                        </span>
                         <small>{clockTime(e.startsAt)} IST</small>
                       </button>
                     ))}
@@ -209,7 +218,13 @@ export function Calendar() {
       </State>
       {selected && (
         <div className="card calendar-details" role="region" aria-label="Event details">
-          <h2>{selected.title}</h2>
+          <div className="club-name-line">
+            <ClubLogo clubId={selected.clubId} name={selected.clubName} size={48} />
+            <div>
+              <h2>{selected.title}</h2>
+              <small>{selected.clubName}</small>
+            </div>
+          </div>
           <p>
             {time(selected.startsAt)} · {selected.venue}
           </p>

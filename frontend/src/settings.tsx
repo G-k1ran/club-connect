@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, pretty, time, type Club, type Role } from './api'
 import { Button, State, useAuth } from './ui'
-import { Attachment, Avatar } from './attachments'
+import { Attachment, Avatar, ClubLogo } from './attachments'
 
 type Person = { displayName: string; email: string; department?: string; interests?: string }
 type Account = {
@@ -15,6 +15,7 @@ type Account = {
   verified: boolean
   clubAccessCount: number
   clubAccess: string
+  clubAccessIds?: string
 }
 type Audit = {
   action: string
@@ -245,6 +246,27 @@ function AdminTools() {
         )}
       </section>
       <section className="card manage">
+        <h2>Club logos</h2>
+        <p>
+          Upload or replace a logo. It updates across the directory, event listings, calendar, and club
+          workspaces.
+        </p>
+        <State loading={clubs.isPending} error={clubs.error} empty={!clubs.data?.length}>
+          {clubs.data?.map((club) => (
+            <div className="row club-logo-admin-row" key={club.id}>
+              <div className="club-name-line">
+                <ClubLogo clubId={club.id} name={club.name} size={48} />
+                <div>
+                  <strong>{club.name}</strong>
+                  <small>{club.category}</small>
+                </div>
+              </div>
+              <Attachment kind="CLUB_LOGO" target={club.id} label={`${club.name} logo`} upload />
+            </div>
+          ))}
+        </State>
+      </section>
+      <section className="card manage">
         <div className="section-head">
           <div>
             <h2>Account directory</h2>
@@ -307,6 +329,11 @@ function AccountEntry({
 }) {
   const [role, setRole] = useState(account.role)
   const [enabled, setEnabled] = useState(account.enabled)
+  const clubNames = account.clubAccess
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+  const clubIds = account.clubAccessIds?.split(',').filter(Boolean) ?? []
   return (
     <div className="row">
       <div>
@@ -315,9 +342,19 @@ function AccountEntry({
           {account.email} · {account.verified ? 'Verified' : 'Unverified'} ·{' '}
           {account.enabled ? 'Active' : 'Disabled'}
         </small>
-        <small>
-          Club access ({account.clubAccessCount}): {account.clubAccess || 'None assigned'}
-        </small>
+        <small>Club access ({account.clubAccessCount})</small>
+        {clubIds.length ? (
+          <div className="club-access-logos">
+            {clubIds.map((id, index) => (
+              <span className="club-name-line" key={id}>
+                <ClubLogo clubId={id} name={clubNames[index] ?? 'Club'} size={30} />
+                {clubNames[index] ?? 'Assigned club'}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <small>{account.clubAccess || 'None assigned'}</small>
+        )}
       </div>
       {account.role === 'SUPER_ADMIN' ? (
         <span className="tag">Super admin</span>

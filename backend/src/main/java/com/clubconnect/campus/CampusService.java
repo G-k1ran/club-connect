@@ -186,7 +186,9 @@ class CampusService {
 
     List<MyBooking> bookings(Account actor) {
         return sql.sql("""
-                select e.id as event_id,e.title,e.starts_at,r.status,case when e.status='CANCELLED' then e.decision_note end as reason from registrations r join events e on e.id=r.event_id
+                select e.id as event_id,e.club_id,c.name as club_name,e.title,e.starts_at,r.status,
+                    case when e.status='CANCELLED' then e.decision_note end as reason
+                from registrations r join events e on e.id=r.event_id join clubs c on c.id=e.club_id
                 where r.account_id=:a order by e.starts_at desc limit 100
                 """).param("a",actor.getId()).query(MyBooking.class).list();
     }
@@ -281,7 +283,7 @@ class CampusService {
                  OffsetDateTime startsAt,OffsetDateTime endsAt,OffsetDateTime deadline,int capacity,int points,
                  boolean certificate,String status,String decisionNote) {}
     record Booking(UUID eventId,String status) {}
-    record MyBooking(UUID eventId,String title,OffsetDateTime startsAt,String status,String reason) {}
+    record MyBooking(UUID eventId,UUID clubId,String clubName,String title,OffsetDateTime startsAt,String status,String reason) {}
     record MyMembership(UUID clubId,String name,String status) {}
     record Application(UUID clubId,UUID accountId,String displayName,String clubName,String status) {}
     record Notice(UUID id,String message,OffsetDateTime createdAt,OffsetDateTime readAt) {}

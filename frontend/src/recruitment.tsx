@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, institution, pretty, time, type Club } from './api'
 import { Button, State, useAuth } from './ui'
-import { Attachment } from './attachments'
+import { Attachment, ClubLogo } from './attachments'
 type Opening = {
   id: string
+  clubId: string
   clubName: string
   title: string
   description: string
@@ -72,7 +73,10 @@ function Opportunity({
   })
   return (
     <article className="card">
-      <span className="tag">{o.clubName}</span>
+      <div className="club-name-line">
+        <ClubLogo clubId={o.clubId} name={o.clubName} size={44} />
+        <span className="tag">{o.clubName}</span>
+      </div>
       <h3>{o.title}</h3>
       <p>{o.description}</p>
       {o.skills && <p>Skills: {o.skills}</p>}

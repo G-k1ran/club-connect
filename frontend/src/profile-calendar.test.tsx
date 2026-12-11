@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Avatar } from './attachments'
+import { Avatar, ClubLogo } from './attachments'
 import { exportEvent } from './calendar'
 import type { Event } from './api'
 
@@ -26,6 +26,50 @@ describe('profile pictures', () => {
     )
     const avatar = await screen.findByRole('img', { name: 'Kiran Kumar profile picture' })
     expect(avatar.textContent).toContain('KK')
+  })
+})
+
+describe('club logos', () => {
+  it('shows an uploaded club image from the public logo endpoint', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(new Blob(['logo']), {
+          status: 200,
+          headers: { 'Content-Type': 'image/png' },
+        }),
+      ),
+    )
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: () => 'blob:club-logo' })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <ClubLogo clubId="club-1" name="Robotics" />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByRole('img', { name: 'Robotics logo' })).toBeTruthy()
+    await waitFor(() =>
+      expect(document.querySelector('.club-logo img')?.getAttribute('src')).toBe('blob:club-logo'),
+    )
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/attachments/public/demo/clubs/club-1/logo',
+      expect.objectContaining({ method: 'GET' }),
+    )
+  })
+
+  it('keeps the club initials visible when no image has been uploaded', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('{"detail":"Club logo not found."}', { status: 404 })),
+    )
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <ClubLogo clubId="club-1" name="Robotics Club" />
+      </QueryClientProvider>,
+    )
+    expect((await screen.findByRole('img', { name: 'Robotics Club logo' })).textContent).toContain('RC')
   })
 })
 

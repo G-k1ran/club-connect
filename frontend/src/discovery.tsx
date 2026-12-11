@@ -4,8 +4,16 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { api, institution } from './api'
 import { Button, State } from './ui'
+import { ClubLogo } from './attachments'
 
-type Result = { id: string; kind: 'club' | 'event'; title: string; category: string; description: string }
+type Result = {
+  id: string
+  clubId: string
+  kind: 'club' | 'event'
+  title: string
+  category: string
+  description: string
+}
 type Recommendation = { item: Result; reason: string; score: number }
 type Answer = { answer: string; mode: string; sources: Result[] }
 
@@ -14,8 +22,13 @@ function Results({ items }: { items: Result[] }) {
     <div className="cards">
       {items.map((item) => (
         <article className="card" key={item.id}>
-          <span className="tag">{item.category}</span>
-          <h3>{item.title}</h3>
+          <div className="club-name-line">
+            <ClubLogo clubId={item.clubId} name={item.title} size={46} />
+            <div>
+              <span className="tag">{item.category}</span>
+              <h3>{item.title}</h3>
+            </div>
+          </div>
           <p>{item.description}</p>
           <Link to={item.kind === 'club' ? '/clubs' : '/events'}>
             {item.kind === 'club' ? 'View club directory' : 'View campus events'} →

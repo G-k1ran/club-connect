@@ -18,7 +18,7 @@ import { ThemeButton } from './public'
 import { AttendanceTools, StudentProgress } from './attendance'
 import { Recommendations } from './discovery'
 import { FeedbackSummary } from './community'
-import { Attachment, Avatar } from './attachments'
+import { Attachment, Avatar, ClubLogo } from './attachments'
 
 export function Workspace() {
   const { ready, profile, update } = useAuth()
@@ -152,12 +152,16 @@ function Student() {
             )}
             {bookings.data?.map((r) => (
               <div className="row" key={r.eventId}>
-                <div>
-                  <strong>{r.title}</strong>
-                  <small>
-                    {time(r.startsAt)} · {pretty(r.status)}
-                  </small>
-                  {r.reason && <small>{r.reason}</small>}
+                <div className="club-name-line">
+                  {r.clubId && <ClubLogo clubId={r.clubId} name={r.clubName ?? ''} size={38} />}
+                  <div>
+                    <strong>{r.title}</strong>
+                    <small>
+                      {time(r.startsAt)} · {pretty(r.status)}
+                    </small>
+                    {r.clubName && <small>{r.clubName}</small>}
+                    {r.reason && <small>{r.reason}</small>}
+                  </div>
                 </div>
                 {r.status !== 'CANCELLED' && Date.parse(r.startsAt) > Date.now() && (
                   <Button
@@ -186,7 +190,10 @@ function Student() {
           >
             {memberships.data?.map((r) => (
               <div className="row" key={r.clubId}>
-                <strong>{r.name}</strong>
+                <div className="club-name-line">
+                  <ClubLogo clubId={r.clubId} name={r.name} size={38} />
+                  <strong>{r.name}</strong>
+                </div>
                 <span className="tag">{pretty(r.status)}</span>
               </div>
             ))}
@@ -256,10 +263,14 @@ function Management() {
         <State loading={clubs.isPending} error={clubs.error} empty={!clubs.data?.length}>
           {clubs.data?.map((c) => (
             <article className="card manage" key={c.id}>
-              <strong>{c.name}</strong>
+              <div className="club-name-line">
+                <ClubLogo clubId={c.id} name={c.name} size={56} />
+                <strong>{c.name}</strong>
+              </div>
               {canManageEvents && (
                 <details>
                   <summary>Club images</summary>
+                  <ClubLogo clubId={c.id} name={c.name} size={88} />
                   <Attachment kind="CLUB_LOGO" target={c.id} label="logo" upload />
                   <Attachment kind="CLUB_COVER" target={c.id} label="cover image" upload />
                 </details>
@@ -287,12 +298,15 @@ function Management() {
         <State loading={events.isPending} error={events.error} empty={!events.data?.length}>
           {events.data?.map((e) => (
             <div className="row" key={e.id}>
-              <div>
-                <strong>{e.title}</strong>
-                <small>
-                  {e.clubName} · {pretty(e.status)}
-                </small>
-                {e.decisionNote && <small>{e.decisionNote}</small>}
+              <div className="club-name-line">
+                <ClubLogo clubId={e.clubId} name={e.clubName} size={36} />
+                <div>
+                  <strong>{e.title}</strong>
+                  <small>
+                    {e.clubName} · {pretty(e.status)}
+                  </small>
+                  {e.decisionNote && <small>{e.decisionNote}</small>}
+                </div>
               </div>
               <div className="actions">
                 {canManageEvents && ['DRAFT', 'REJECTED'].includes(e.status) && (
@@ -398,9 +412,12 @@ function Management() {
           >
             {applications.data?.map((row) => (
               <div className="row" key={row.clubId + row.accountId}>
-                <div>
-                  <strong>{row.displayName}</strong>
-                  <small>{row.clubName}</small>
+                <div className="club-name-line">
+                  <ClubLogo clubId={row.clubId} name={row.clubName} size={36} />
+                  <div>
+                    <strong>{row.displayName}</strong>
+                    <small>{row.clubName}</small>
+                  </div>
                 </div>
                 <div className="actions">
                   <Button disabled={decide.isPending} onClick={() => decide.mutate({ row, approve: true })}>

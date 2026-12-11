@@ -44,11 +44,11 @@ class DiscoveryController {
                 .param("a",actor.getId()).query(String.class).optional().orElse("");
         var profile=terms(interests);
         var candidates=sql.sql("""
-                select 'club' as kind,c.id,c.name as title,c.category,c.description from clubs c
+                select 'club' as kind,c.id,c.id as club_id,c.name as title,c.category,c.description from clubs c
                 where c.institution_id=:i and not exists(select 1 from memberships m
                     where m.club_id=c.id and m.account_id=:a and m.status in ('JOINED','PENDING'))
                 union all
-                select 'event',e.id,e.title,e.category,e.description from events e
+                select 'event',e.id,e.club_id,e.title,e.category,e.description from events e
                 where e.institution_id=:i and e.status='PUBLISHED' and e.deadline>now()
                     and not exists(select 1 from registrations r where r.event_id=e.id and r.account_id=:a
                         and r.status in ('REGISTERED','WAITLISTED'))
@@ -76,7 +76,7 @@ class DiscoveryController {
         List<Result> items=search.isEmpty()?List.of():find(actor.getInstitutionId(),search,"all",0).stream().limit(6).toList();
         if(items.isEmpty()&&intent.contains("event")) {
             items=sql.sql("""
-                    select 'event' as kind,id,title,category,description from events where institution_id=:i
+                    select 'event' as kind,id,club_id,title,category,description from events where institution_id=:i
                     and status='PUBLISHED' and starts_at>now() and starts_at<=now()+interval '7 days' order by starts_at limit 6
                     """).param("i",actor.getInstitutionId()).query(Result.class).list();
         }
@@ -103,15 +103,15 @@ class DiscoveryController {
         return sql.sql("""
                 with terms as (select websearch_to_tsquery('simple',:q) as words),
                 candidates as (
-                    select 'club' as kind,id,name as title,category,description,
+                    select 'club' as kind,id,id as club_id,name as title,category,description,
                         to_tsvector('simple',name||' '||description||' '||category) as body
                     from clubs where institution_id=:i and :type in ('all','club')
                     union all
-                    select 'event',id,title,category,description,
+                    select 'event',id,club_id,title,category,description,
                         to_tsvector('simple',title||' '||description||' '||category||' '||venue)
                     from events where institution_id=:i and status='PUBLISHED' and ends_at>now() and :type in ('all','event')
                 )
-                select kind,id,title,category,description from candidates,terms where body @@ words
+                select kind,id,club_id,title,category,description from candidates,terms where body @@ words
                 order by ts_rank(body,words) desc,title,id limit 24 offset :offset
                 """).param("q",query).param("i",institution).param("type",type).param("offset",page*24L).query(Result.class).list();
     }
@@ -136,7 +136,7 @@ class DiscoveryController {
     }
 
     private Account account(Jwt jwt) {return users.findById(UUID.fromString(jwt.getSubject())).orElseThrow();}
-    record Result(String kind,UUID id,String title,String category,String description) {}
+    record Result(String kind,UUID id,UUID clubId,String title,String category,String description) {}
     record Recommendation(Result item,int score,String reason) {}
     record Question(@NotBlank @Size(max=350) String question) {}
     record Answer(String answer,String mode,List<Result> sources) {}

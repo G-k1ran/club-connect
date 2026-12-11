@@ -57,7 +57,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rules -> rules
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-                                "/api/v1/public/**", "/api/v1/auth/register", "/api/v1/auth/login",
+                                "/api/v1/public/**", "/api/v1/attachments/public/**", "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/verify", "/api/v1/auth/forgot", "/api/v1/auth/reset",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
                         .anyRequest().authenticated())

@@ -5,6 +5,7 @@ import { ArrowRight, CalendarDays, Compass, MapPin, Moon, Search, Sun, Users } f
 import { motion, useReducedMotion } from 'motion/react'
 import { api, institution, time, type Event, type Club, type Booking, type Membership } from './api'
 import { Brand, Button, State, useAuth } from './ui'
+import { ClubLogo } from './attachments'
 
 export function ThemeButton() {
   const [dark, setDark] = useState(() => localStorage.getItem('club-theme') !== 'light')
@@ -95,11 +96,13 @@ function useEvents() {
 function ClubCard({ club, children }: { club: Club; children?: React.ReactNode }) {
   return (
     <article className="card">
-      <span className="glyph">
-        <Users size={21} />
-      </span>
-      <span className="tag">{club.category}</span>
-      <h3>{club.name}</h3>
+      <div className="club-card-heading">
+        <ClubLogo clubId={club.id} name={club.name} size={62} />
+        <div>
+          <span className="tag">{club.category}</span>
+          <h3>{club.name}</h3>
+        </div>
+      </div>
       <p>{club.description}</p>
       <div className="actions">
         {children}
@@ -111,12 +114,14 @@ function ClubCard({ club, children }: { club: Club; children?: React.ReactNode }
 function EventCard({ event, children }: { event: Event; children?: React.ReactNode }) {
   return (
     <article className="card event-card" id={'event-' + event.id} tabIndex={-1}>
-      <span className="glyph">
-        <CalendarDays size={21} />
-      </span>
-      <span className="tag">{event.category}</span>
-      <h3>{event.title}</h3>
-      <p>{event.clubName}</p>
+      <div className="club-card-heading event-card-heading">
+        <ClubLogo clubId={event.clubId} name={event.clubName} size={52} />
+        <div>
+          <span className="tag">{event.category}</span>
+          <h3>{event.title}</h3>
+          <p>{event.clubName}</p>
+        </div>
+      </div>
       <div className="meta">
         <CalendarDays size={16} />
         {time(event.startsAt)}

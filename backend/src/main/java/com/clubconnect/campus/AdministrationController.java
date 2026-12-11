@@ -27,11 +27,13 @@ class AdministrationController {
         return sql.sql("""
                 select a.id,a.email,a.display_name,a.role,a.enabled,a.verified,
                        coalesce(x.club_access_count,0) as club_access_count,
-                       coalesce(x.club_access,'') as club_access
+                       coalesce(x.club_access,'') as club_access,
+                       coalesce(x.club_access_ids,'') as club_access_ids
                 from accounts a
                 left join lateral (
                     select count(*)::integer as club_access_count,
-                           string_agg(c.name,', ' order by c.name) as club_access
+                           string_agg(c.name,', ' order by c.name) as club_access,
+                           string_agg(c.id::text,',' order by c.name) as club_access_ids
                     from club_assignments ca join clubs c on c.id=ca.club_id and c.institution_id=ca.institution_id
                     where ca.account_id=a.id and ca.institution_id=a.institution_id
                 ) x on true
@@ -148,7 +150,7 @@ class AdministrationController {
     }
 
     record AccountRow(UUID id,String email,String displayName,String role,boolean enabled,boolean verified,
-                      int clubAccessCount,String clubAccess) {}
+                      int clubAccessCount,String clubAccess,String clubAccessIds) {}
     record AuditRow(String action,UUID targetId,String target,String detail,OffsetDateTime createdAt,String requestId,String actor) {}
     record ClubInput(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,@NotBlank @Size(max=50) String category) {}
     record ClubEdit(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,

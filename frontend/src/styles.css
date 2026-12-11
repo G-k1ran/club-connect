@@ -1256,6 +1256,68 @@ footer:has(+ *) {
   transform: translateZ(3px);
   transition: transform 0.18s ease;
 }
+.club-logo {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #d7deea;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 22%, #fff, #d7e0f0 17%, #404c63 48%, #131b2c 78%);
+  box-shadow:
+    inset 0 2px 8px #fff8,
+    inset 0 -5px 12px #02060d99,
+    0 5px 14px #0003;
+  color: #f4f5f8;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  vertical-align: middle;
+}
+.club-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.club-name-line,
+.club-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.club-access-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 7px;
+}
+.club-access-logos > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.club-name-line > div,
+.club-card-heading > div {
+  min-width: 0;
+}
+.club-card-heading h3 {
+  margin: 6px 0 0;
+}
+.event-card-heading {
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.event-card-heading p {
+  margin: 5px 0 0;
+}
+.calendar-event-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calendar-event-title .club-logo {
+  width: 22px;
+  height: 22px;
+}
 @media (max-width: 740px), (prefers-reduced-motion: reduce) {
   .app-shell .card.tilt-active,
   .app-shell .dashboard-grid > *.tilt-active,
