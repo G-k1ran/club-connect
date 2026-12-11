@@ -53,6 +53,21 @@ class AdministrationController {
         return Map.of("id",id);
     }
 
+    @PutMapping("/clubs/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void updateClub(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@Valid @RequestBody ClubEdit input) {
+        Account admin=admin(jwt);
+        int changed=sql.sql("""
+                update clubs set name=:n,description=:d,category=:c,featured=:f
+                where id=:id and institution_id=:i
+                """).param("n",input.name().strip()).param("d",input.description())
+                .param("c",input.category().strip()).param("f",input.featured())
+                .param("id",id).param("i",admin.getInstitutionId()).update();
+        if(changed==0) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Club not found.");
+        log(admin,"CLUB_UPDATED",id);
+    }
+
     @PutMapping("/accounts/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
@@ -110,6 +125,8 @@ class AdministrationController {
     record AccountRow(UUID id,String email,String displayName,String role,boolean enabled,boolean verified) {}
     record AuditRow(String action,UUID targetId,OffsetDateTime createdAt,String requestId,String actor) {}
     record ClubInput(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,@NotBlank @Size(max=50) String category) {}
+    record ClubEdit(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=2000) String description,
+                    @NotBlank @Size(max=50) String category,boolean featured) {}
     record ChangeAccount(@NotNull Account.Role role,@NotNull Boolean enabled) {}
     record Assignment(@NotNull Boolean assigned) {}
 }

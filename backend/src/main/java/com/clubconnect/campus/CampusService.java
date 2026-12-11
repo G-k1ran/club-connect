@@ -68,7 +68,7 @@ class CampusService {
 
     @Transactional
     UUID draft(Account actor, ClubController.EventForm input) {
-        assigned(actor, input.clubId(), Account.Role.CLUB_HEAD);
+        manageClub(actor,input.clubId());
         if (!input.endsAt().isAfter(input.startsAt()) || input.deadline().isAfter(input.startsAt())
                 || !input.startsAt().isAfter(OffsetDateTime.now()))
             throw failure(HttpStatus.BAD_REQUEST,"Check the event start, end and registration deadline.");
@@ -86,7 +86,7 @@ class CampusService {
     @Transactional
     void edit(Account actor,UUID id,ClubController.EventForm input) {
         Event original=eventForUpdate(actor,id);
-        assigned(actor,original.clubId(),Account.Role.CLUB_HEAD);
+        manageClub(actor,original.clubId());
         if(!original.clubId().equals(input.clubId())||!Set.of("DRAFT","REJECTED").contains(original.status()))
             throw failure(HttpStatus.CONFLICT,"Only drafts or rejected events can be edited in their original club.");
         if (!input.endsAt().isAfter(input.startsAt()) || input.deadline().isAfter(input.startsAt())
@@ -107,14 +107,14 @@ class CampusService {
         String target;
         switch (action) {
             case "cancel" -> {
-                assigned(actor,event.clubId(),Account.Role.CLUB_HEAD);
+                manageClub(actor,event.clubId());
                 if (!Set.of("DRAFT","PENDING_APPROVAL","APPROVED","PUBLISHED","REJECTED").contains(event.status()))
                     throw failure(HttpStatus.CONFLICT,"This event cannot be cancelled.");
                 if (note==null||note.isBlank()) throw failure(HttpStatus.BAD_REQUEST,"Provide a cancellation reason.");
                 expected=event.status();target="CANCELLED";
             }
             case "submit" -> {
-                assigned(actor,event.clubId(),Account.Role.CLUB_HEAD);
+                manageClub(actor,event.clubId());
                 expected = "REJECTED".equals(event.status()) ? "REJECTED" : "DRAFT"; target = "PENDING_APPROVAL";
             }
             case "approve", "reject" -> {
@@ -122,7 +122,7 @@ class CampusService {
                 expected = "PENDING_APPROVAL"; target = "approve".equals(action) ? "APPROVED" : "REJECTED";
             }
             case "publish" -> {
-                assigned(actor,event.clubId(),Account.Role.CLUB_HEAD);
+                manageClub(actor,event.clubId());
                 expected = "APPROVED"; target = "PUBLISHED";
                 if (!event.deadline().isAfter(OffsetDateTime.now())) throw failure(HttpStatus.CONFLICT,"The registration deadline has passed.");
             }
@@ -254,6 +254,16 @@ class CampusService {
         boolean assigned = sql.sql("select exists(select 1 from club_assignments where institution_id=:i and club_id=:c and account_id=:a)")
                 .param("i",actor.getInstitutionId()).param("c",club).param("a",actor.getId()).query(Boolean.class).single();
         if (!assigned) throw failure(HttpStatus.FORBIDDEN,"This club is outside your assigned scope.");
+    }
+
+    private void manageClub(Account actor,UUID club) {
+        if(actor.getRole()==Account.Role.SUPER_ADMIN) {
+            boolean inScope=sql.sql("select exists(select 1 from clubs where id=:c and institution_id=:i)")
+                    .param("c",club).param("i",actor.getInstitutionId()).query(Boolean.class).single();
+            if(!inScope) throw failure(HttpStatus.NOT_FOUND,"Club not found.");
+            return;
+        }
+        assigned(actor,club,Account.Role.CLUB_HEAD);
     }
 
     private void manager(Account actor) {

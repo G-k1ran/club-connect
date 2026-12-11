@@ -92,6 +92,7 @@ class AttachmentController {
                 .orElseThrow(()->error(HttpStatus.NOT_FOUND,"Attachment target not found."));
         if(kind==Kind.RESUME&&user.getId().equals(scope.accountId()))return;
         if(kind==Kind.RESUME&&upload)throw error(HttpStatus.FORBIDDEN,"Only the applicant can upload a resume.");
+        if(user.getRole()==Account.Role.SUPER_ADMIN&&Set.of(Kind.EVENT_BANNER,Kind.CLUB_LOGO,Kind.CLUB_COVER).contains(kind))return;
         if(kind==Kind.RECEIPT&&!upload&&user.getRole()==Account.Role.SUPER_ADMIN)return;
         if(kind==Kind.RECEIPT&&!upload&&user.getRole()==Account.Role.FACULTY_COORDINATOR){
             campus.assigned(user,scope.clubId(),Account.Role.FACULTY_COORDINATOR);return;

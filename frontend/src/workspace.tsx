@@ -193,7 +193,9 @@ function Student() {
 function Management() {
   const { profile } = useAuth()
   const head = profile?.role === 'CLUB_HEAD',
-    faculty = profile?.role === 'FACULTY_COORDINATOR'
+    faculty = profile?.role === 'FACULTY_COORDINATOR',
+    admin = profile?.role === 'SUPER_ADMIN',
+    canManageEvents = head || admin
   const query = useQueryClient()
   const clubs = useQuery({ queryKey: ['managed-clubs'], queryFn: () => api<Club[]>('/management/clubs') })
   const events = useQuery({
@@ -232,7 +234,7 @@ function Management() {
       <section className="card manage">
         <div className="section-head">
           <h2>Clubs in scope</h2>
-          {head && !!clubs.data?.length && (
+          {canManageEvents && !!clubs.data?.length && (
             <Button
               onClick={() => {
                 setEditing(undefined)
@@ -247,11 +249,17 @@ function Management() {
           {clubs.data?.map((c) => (
             <article className="card manage" key={c.id}>
               <strong>{c.name}</strong>
-              {head && (
+              {canManageEvents && (
                 <details>
                   <summary>Club images</summary>
                   <Attachment kind="CLUB_LOGO" target={c.id} label="logo" upload />
                   <Attachment kind="CLUB_COVER" target={c.id} label="cover image" upload />
+                </details>
+              )}
+              {admin && (
+                <details>
+                  <summary>Edit club information</summary>
+                  <ClubEditor club={c} />
                 </details>
               )}
             </article>
@@ -279,7 +287,7 @@ function Management() {
                 {e.decisionNote && <small>{e.decisionNote}</small>}
               </div>
               <div className="actions">
-                {head && ['DRAFT', 'REJECTED'].includes(e.status) && (
+                {canManageEvents && ['DRAFT', 'REJECTED'].includes(e.status) && (
                   <Button
                     disabled={change.isPending}
                     onClick={() => change.mutate({ id: e.id, action: 'submit' })}
@@ -287,7 +295,7 @@ function Management() {
                     Submit for approval
                   </Button>
                 )}
-                {head && ['DRAFT', 'REJECTED'].includes(e.status) && (
+                {canManageEvents && ['DRAFT', 'REJECTED'].includes(e.status) && (
                   <Button
                     outlined
                     onClick={() => {
@@ -299,7 +307,7 @@ function Management() {
                     Edit draft
                   </Button>
                 )}
-                {head &&
+                {canManageEvents &&
                   ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PUBLISHED', 'REJECTED'].includes(e.status) && (
                     <Button
                       outlined
@@ -312,7 +320,7 @@ function Management() {
                       Cancel event
                     </Button>
                   )}
-                {head && e.status === 'APPROVED' && (
+                {canManageEvents && e.status === 'APPROVED' && (
                   <Button
                     disabled={change.isPending}
                     onClick={() => change.mutate({ id: e.id, action: 'publish' })}
@@ -336,7 +344,7 @@ function Management() {
                   </>
                 )}
                 {e.status === 'COMPLETED' && <FeedbackSummary eventId={e.id} />}
-                {head && (
+                {canManageEvents && (
                   <details>
                     <summary>Event banner</summary>
                     <Attachment kind="EVENT_BANNER" target={e.id} label="banner image" upload />
@@ -404,6 +412,55 @@ function Management() {
         </section>
       )}
     </>
+  )
+}
+function ClubEditor({ club }: { club: Club }) {
+  const query = useQueryClient()
+  const [saved, setSaved] = useState(false)
+  const save = useMutation({
+    mutationFn: (body: unknown) => api('/admin/clubs/' + club.id, 'PUT', body),
+    onSuccess: () => {
+      setSaved(true)
+      void query.invalidateQueries({ queryKey: ['managed-clubs'] })
+      void query.invalidateQueries({ queryKey: ['clubs'] })
+    },
+  })
+  return (
+    <form
+      className="draft"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        save.mutate({
+          name: data.get('name'),
+          category: data.get('category'),
+          description: data.get('description'),
+          featured: data.get('featured') === 'on',
+        })
+      }}
+    >
+      <label>
+        Club name
+        <input name="name" defaultValue={club.name} maxLength={120} required />
+      </label>
+      <label>
+        Category
+        <input name="category" defaultValue={club.category} maxLength={50} required />
+      </label>
+      <label>
+        Description
+        <textarea name="description" defaultValue={club.description} maxLength={2000} required />
+      </label>
+      <label>
+        <span>
+          <input className="inline-check" name="featured" type="checkbox" defaultChecked={club.featured} />{' '}
+          Feature this club in discovery
+        </span>
+      </label>
+      {save.error && <p className="error" role="alert">{save.error.message}</p>}
+      {saved && <p className="state" role="status">Club information saved.</p>}
+      <Button disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save club information'}</Button>
+    </form>
   )
 }
 function Draft({ clubs, item, done }: { clubs: Club[]; item?: Event; done: () => void }) {
