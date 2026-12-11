@@ -1073,6 +1073,9 @@ footer:has(+ *) {
   .bar:has(+ #main-content .hero--studio) .nav {
     padding-top: 13px;
   }
+  .hero--studio .hero-aside {
+    display: grid;
+  }
   .hero--studio {
     min-height: auto;
     padding-top: 45px;
@@ -1102,6 +1105,16 @@ footer:has(+ *) {
   .hero-bottom {
     gap: 15px;
     font-size: 0.55rem;
+  }
+}
+@media (max-width: 740px) {
+  .calendar-scroll {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    border-radius: 8px;
+  }
+  .calendar-scroll .calendar-grid {
+    min-width: 630px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

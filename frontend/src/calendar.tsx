@@ -95,6 +95,8 @@ export function Calendar() {
   )
   const firstOfMonth = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth(), 1))
   const first = monday(view === 'week' ? period : firstOfMonth)
+  const last = new Date(first.getTime() + 6 * DAY)
+  const weekHeading = `${first.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })} – ${last.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })}, ${last.getUTCFullYear()}`
   const slots = Array.from(
     { length: view === 'week' ? 7 : 42 },
     (_, index) => new Date(first.getTime() + index * DAY),
@@ -180,38 +182,42 @@ export function Calendar() {
                 ←
               </Button>
               <h2>
-                {firstOfMonth.toLocaleDateString('en-IN', {
-                  month: 'long',
-                  year: 'numeric',
-                  timeZone: 'UTC',
-                })}
+                {view === 'week'
+                  ? weekHeading
+                  : firstOfMonth.toLocaleDateString('en-IN', {
+                      month: 'long',
+                      year: 'numeric',
+                      timeZone: 'UTC',
+                    })}
               </h2>
               <Button outlined onClick={() => move(1)} aria-label="Next period">
                 →
               </Button>
             </div>
-            <div className="calendar-grid">
-              {weekday.map((day) => (
-                <span key={day} className="calendar-day">
-                  {day}
-                </span>
-              ))}
-              {slots.map((date) => (
-                <div className="calendar-cell" key={key(date)}>
-                  <time dateTime={key(date)}>{date.getUTCDate()}</time>
-                  {filtered
-                    .filter((e) => campusDay(e.startsAt) === key(date))
-                    .map((e) => (
-                      <button key={e.id} onClick={() => setSelected(e)}>
-                        <span className="calendar-event-title">
-                          <ClubLogo clubId={e.clubId} name={e.clubName} size={22} />
-                          {e.title}
-                        </span>
-                        <small>{clockTime(e.startsAt)} IST</small>
-                      </button>
-                    ))}
-                </div>
-              ))}
+            <div className="calendar-scroll" role="region" aria-label="Calendar dates; scroll horizontally on small screens" tabIndex={0}>
+              <div className="calendar-grid">
+                {weekday.map((day) => (
+                  <span key={day} className="calendar-day">
+                    {day}
+                  </span>
+                ))}
+                {slots.map((date) => (
+                  <div className="calendar-cell" key={key(date)}>
+                    <time dateTime={key(date)}>{date.getUTCDate()}</time>
+                    {filtered
+                      .filter((e) => campusDay(e.startsAt) === key(date))
+                      .map((e) => (
+                        <button key={e.id} onClick={() => setSelected(e)}>
+                          <span className="calendar-event-title">
+                            <ClubLogo clubId={e.clubId} name={e.clubName} size={22} />
+                            {e.title}
+                          </span>
+                          <small>{clockTime(e.startsAt)} IST</small>
+                        </button>
+                      ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </>
         )}

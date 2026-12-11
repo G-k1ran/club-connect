@@ -44,22 +44,22 @@ export function Workspace() {
           <NavLink to="/dashboard/notifications" onClick={() => setMenu(false)}>
             <Bell size={18} /> Notifications
           </NavLink>
-          <Link to="/clubs">
+          <Link to="/clubs" onClick={() => setMenu(false)}>
             <Users size={18} /> Club directory
           </Link>
-          <Link to="/events">
+          <Link to="/events" onClick={() => setMenu(false)}>
             <CalendarDays size={18} /> Campus events
           </Link>
-          {profile.role === 'STUDENT' && <Link to="/check-in">Event check-in</Link>}
-          <NavLink to="/dashboard/profile">Profile settings</NavLink>
-          <NavLink to="/dashboard/assistant">Campus assistant</NavLink>
-          <NavLink to="/dashboard/analytics">Analytics</NavLink>
+          {profile.role === 'STUDENT' && <Link to="/check-in" onClick={() => setMenu(false)}>Event check-in</Link>}
+          <NavLink to="/dashboard/profile" onClick={() => setMenu(false)}>Profile settings</NavLink>
+          <NavLink to="/dashboard/assistant" onClick={() => setMenu(false)}>Campus assistant</NavLink>
+          <NavLink to="/dashboard/analytics" onClick={() => setMenu(false)}>Analytics</NavLink>
           {['STUDENT', 'CLUB_HEAD'].includes(profile.role) && (
-            <NavLink to="/dashboard/recruitment">Recruitment</NavLink>
+            <NavLink to="/dashboard/recruitment" onClick={() => setMenu(false)}>Recruitment</NavLink>
           )}
-          {profile.role !== 'STUDENT' && <NavLink to="/dashboard/finance">Club budgets</NavLink>}
+          {profile.role !== 'STUDENT' && <NavLink to="/dashboard/finance" onClick={() => setMenu(false)}>Club budgets</NavLink>}
           {profile.role === 'SUPER_ADMIN' && (
-            <NavLink to="/dashboard/administration">Administration</NavLink>
+            <NavLink to="/dashboard/administration" onClick={() => setMenu(false)}>Administration</NavLink>
           )}
         </nav>
         <div className="sidebar-end">
