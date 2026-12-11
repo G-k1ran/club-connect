@@ -35,8 +35,8 @@
 - Compose YAML passed `docker-compose config --quiet`. Building and starting the Compose stack and running CI still require a Docker-capable environment. The local app ran with PostgreSQL, Redis, and Mailpit started outside Docker.
 - Ollama is installed but has no model on this workstation. The session policy blocked the launch command for a separate project-scoped model process, so only the deterministic search assistant was exercised.
 - Production packaging after making the institution email domain optional completed with `mvnw.cmd -B -ntp -f backend/pom.xml -DskipTests package`. Render Blueprint YAML parses and all declared Render resources use the free plan. Automated tests were not run during the current club-directory update.
-- Migration V8, category filter options and official-source attribution are implementation changes in progress. It seeds 61 idempotent records from CBIT’s clubs and chapters page. Verify a successful Render deployment and a non-empty public clubs endpoint before calling them live.
-- Current update verification: `mvnw.cmd -B -ntp -f backend/pom.xml -DskipTests package` succeeded; `npm.cmd run build` succeeded. Maven tests were skipped; V8 has not yet been applied to the production database.
+- Migration V8 seeds 61 idempotent CBIT clubs and chapter listings based on the official source page. It reached Render commit `f0f6d56d16205592f2935d6e79881d8d96223a34`; Flyway applied V8 successfully. The production API returned all records across pages (24, 24, 13), and the Vercel API proxy returned HTTP 200.
+- Current update verification: `mvnw.cmd -B -ntp -f backend/pom.xml -DskipTests package` succeeded; `npm.cmd run build` succeeded; Render deploy status is `live`. Maven tests were skipped for this update.
 
 ## Incomplete requirements
 
@@ -44,7 +44,7 @@
 | --- | --- |
 | Identity | Google OAuth, security alerts for suspicious sign-in patterns, customizable permission grants, exhaustive cross-institution integration tests |
 | Campus administration | Normalized departments, academic years and semesters, editable categories, faculty reporting and institution settings, system-health dashboard |
-| Directory and events | Full profiles with executive teams, galleries, contact/social fields; saved events; public asset rendering; optimized full event editing for all lifecycle cases; online event and eligibility fields; reminders and participant CSV. Official CBIT names are in migration V8 but still need production deployment verification. |
+| Directory and events | Full profiles with executive teams, galleries, contact/social fields; saved events; public asset rendering; optimized full event editing for all lifecycle cases; online event and eligibility fields; reminders and participant CSV. |
 | Attendance and awards | Camera test on a physical device, automatic QR refresh and presence validation are unverified; richer correction history and CSV exports, configurable certificate template selection, international font coverage, badges, achievements and opt-in leaderboards |
 | Notifications and community | Preferences, reminder scheduling and outbound notification mail, moderator report queue, discussion pagination, announcement-specific tooling and indexing |
 | Recruitment and finance | Structured per-question forms and fine-grained interview workflow, faculty recruitment oversight, stronger attachment scanning and S3-compatible provider, richer multi-year finance reports |
@@ -53,7 +53,7 @@
 
 ## Deployment follow-up
 
-- The current Vercel and Render services are live. Render uses GitHub `main` for automatic deploys; verify the new commit reaches `live` before testing the directory feed.
+- The current Vercel and Render services are live. Render uses GitHub `main` for automatic deploys. The directory feed was verified after the new commit reached `live`.
 - A personal email can be used because `BOOTSTRAP_INSTITUTION_EMAIL_DOMAIN` is empty. Keep verification enabled. Render Blueprint already declares Brevo SMTP on port 2525, but SMTP username, SMTP password and a verified sender address must be entered as private Render environment variables before signup and password-reset email can work.
 - For free wake-up monitoring, add an UptimeRobot HTTP(s) monitor at `https://cbit-club-connect-api-gkiran.onrender.com/api/v1/public/cbit/clubs`, with a five-minute interval and keyword `Chaitanya Sudhee`. The endpoint both wakes the API and verifies that the CBIT data feed is present. Monitoring is not a guarantee of uninterrupted availability.
 - Render Free web services spin down after 15 minutes without inbound traffic, and the first request takes about a minute to wake them. Free Render Postgres has a 30-day expiry; uploads use ephemeral local storage. A production launch with real student data needs database backup/retention and durable file storage.
