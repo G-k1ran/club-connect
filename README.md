@@ -13,7 +13,15 @@
   <a href="https://club-connect-gold.vercel.app/roadmap">Product status and roadmap</a>
 </p>
 
-Club Connect began as a Java campus-club project and has been expanded into a full-stack web application. The aim is to help students discover CBIT clubs, apply for membership, find and register for events, and keep their campus activities in one place. Club heads and administrators have scoped tools for managing clubs, membership, events, and accounts.
+**Club Connect is an academic project that I originally developed in Java and then improved into a full-stack campus platform.** The original project focused on managing clubs, events, student registrations, and attendance. I extended that foundation with a polished web interface, role-based workflows, stronger security, and tools for operating CBIT club activities. The aim is to help students discover clubs, apply for membership, find and register for events, and keep their campus activities in one place. Club heads and administrators have scoped tools for managing clubs, membership, events, and accounts.
+
+## Academic project: Java foundation and improvements
+
+The project started as my academic Java project. Its original implementation is preserved under `src/` with the root Maven `pom.xml`: a Spring Boot application using Java, Spring MVC controllers, JPA/Hibernate entities and repositories, and MySQL persistence. The original domain includes users, clubs, events, registrations, and attendance. This provided the foundation for the Club Connect campus-management idea.
+
+I then improvised and expanded the project into Club Connect 2.0. The current application keeps Java at its core: the production backend in `backend/` uses Java 21 and Spring Boot for REST APIs, authentication and authorization, validation, persistence, migrations, and campus workflows. The React and TypeScript frontend in `frontend/` provides the responsive user interface. PostgreSQL and Flyway now support the modern application, while the original MySQL-based Java project remains in the repository as the academic starting point and migration reference.
+
+The improvements include student, club-head, faculty-coordinator, and super-admin roles; club discovery and membership applications; event approval and registration; calendar reminders; QR attendance; certificates; notifications; profile and club images; administration tools; and a public roadmap for unfinished or configuration-dependent capabilities. This README describes both the academic Java origin and the expanded application, rather than presenting it as a new project unrelated to that work.
 
 ## What is included
 
@@ -39,7 +47,7 @@ See the [live product roadmap](https://club-connect-gold.vercel.app/roadmap) for
 | Testing | JUnit 5, Mockito, Vitest, React Testing Library, Playwright |
 | Hosting | Vercel frontend, Render API and PostgreSQL |
 
-The backend is a modular monolith with DTO-based APIs, service and repository layers, database migrations, and backend-enforced authorization. The original MySQL Java project is retained in the repository for migration reference. See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [security](docs/SECURITY.md), and [migration](docs/MIGRATION.md).
+The current backend is a modular monolith with DTO-based APIs, service and repository layers, database migrations, and backend-enforced authorization. The academic Java implementation remains under `src/`; the current expanded Java backend is under `backend/`. See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [security](docs/SECURITY.md), and [migration](docs/MIGRATION.md).
 
 ### Roles
 
@@ -111,7 +119,7 @@ The site is deployed from GitHub and frontend changes are published through Verc
 
 ## Project history and current scope
 
-Work progressed from the original Java club project through a Java/Spring backend and React interface, then added CBIT club data, role-scoped management, account and club image handling, event calendars, membership and event workflows, and a public-facing cover page. Recent usability work aligned directory cards, improved club image reuse, simplified logo controls, and documented which capabilities are ready versus still planned. The original project remains available as reference; the modern app is the deployable product.
+This academic project began as a Java and Spring Boot application for club, event, registration, and attendance management. I improvised and developed it further into the current Java-based full-stack Club Connect platform, adding a React interface, CBIT club data, role-scoped administration, account and club image handling, event calendars, membership and event workflows, and a public-facing cover page. Recent usability work aligned directory cards, improved club image reuse, simplified logo controls, and documented which capabilities are ready versus still planned. Both the original academic Java foundation and its expanded implementation are kept in this repository.
 
 This is an evolving campus platform. Live club event availability depends on clubs publishing approved events, email delivery depends on the configured provider, and optional AI generation requires an available model. The roadmap lists known limitations honestly; features marked “Coming soon” are not presented as active.
 
