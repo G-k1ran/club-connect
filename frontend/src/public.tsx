@@ -272,6 +272,13 @@ export function Directory() {
     <section className="wrap section">
       <h1>Club directory</h1>
       <p className="lede">Find the people and projects you want to be part of.</p>
+      <p className="lede">
+        Club names are drawn from the{' '}
+        <a href="https://www.cbit.ac.in/campuslife_post/students-clubs/" target="_blank" rel="noreferrer">
+          official CBIT students’ clubs directory
+        </a>
+        . A few names are normalized where the source page has obvious formatting errors.
+      </p>
       <div className="actions filters">
         <label className="search">
           <Search size={18} />
@@ -294,6 +301,11 @@ export function Directory() {
           <option>Technical</option>
           <option>Cultural</option>
           <option>Social service</option>
+          <option>Literature</option>
+          <option>Lifestyle</option>
+          <option>Wellness</option>
+          <option>Sports</option>
+          <option>Professional chapter</option>
         </select>
       </div>
       {apply.isSuccess && (

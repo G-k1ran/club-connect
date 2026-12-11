@@ -54,4 +54,25 @@ The root `render.yaml` describes a free Spring Boot service, Render PostgreSQL, 
 3. Apply the blueprint and wait for `/actuator/health` to pass. Copy the service's public HTTPS URL. In the Vercel frontend root, create the API proxy with `node scripts/configure-vercel.mjs https://YOUR-RENDER-SERVICE.onrender.com`. Set `VITE_INSTITUTION=cbit`, remove preview mode, and redeploy the full React application.
 4. Check that club listings, registration and inbox verification, role-scoped sign-in, event bookings, cancellation, QR check-in, certificates, uploads, and logout work.
 
+### Keep the free Render API warm and verify its club feed
+
+Render Free web services sleep after 15 minutes without inbound traffic. To reduce cold starts, create a free HTTP(s) monitor in an account you control (for example, UptimeRobot):
+
+- URL: `https://cbit-club-connect-api-gkiran.onrender.com/api/v1/public/cbit/clubs`
+- Check interval: 5 minutes
+- Expected status: HTTP 200
+- Optional keyword check: `Chaitanya Sudhee`
+
+This endpoint reads the CBIT directory from PostgreSQL, so the monitor both wakes the backend and checks that the seeded directory is being served. Monitoring can be delayed or unavailable; it does not make the free service a production availability guarantee. If the response is empty or the keyword is absent, check the latest Render deploy and database migration logs.
+
+### Render email delivery
+
+The Render Blueprint already declares Brevo SMTP on port `2525`. In the Render service’s **Environment** page, configure these private values after creating a Brevo account and verifying a sender address:
+
+- `SMTP_USERNAME`: the SMTP login from Brevo
+- `SMTP_PASSWORD`: the Brevo SMTP key (not an account password)
+- `SMTP_FROM`: the verified sender address
+
+Save the values and let Render redeploy. Then register with a mailbox you can access and verify that the message arrives. Until those three values work, signup and password-reset requests return a clear temporary email-delivery error; verification remains enabled and is not bypassed.
+
 This configuration costs $0 while providers keep the free plans and the usage stays inside their quotas. Render free web services sleep after 15 minutes of inactivity, use ephemeral filesystems, and free Postgres expires after 30 days. Uploaded files disappear on restart, Redis data can reset, and student data in Render Postgres must be migrated before the 30-day expiry. Render blocks outbound SMTP ports 25, 465 and 587, so the blueprint uses Brevo SMTP on 2525. Brevo can replace free-domain senders with a Brevo sender domain; use a verified sender and check actual delivery before inviting users. Do not treat this free deployment as reliable storage for real student personal data. [Render free-plan limits](https://render.com/docs/free), [Render SMTP limits](https://render.com/articles/can-i-send-email-over-smtp-from-render), [Brevo sender requirements](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders), [Brevo SMTP ports](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525).

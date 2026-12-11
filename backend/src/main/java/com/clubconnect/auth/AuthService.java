@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -181,7 +182,12 @@ public class AuthService {
         message.setTo(account.getEmail());
         message.setSubject(subject);
         message.setText("Open this link within 30 minutes:\n\n" + publicUrl + path + "#token=" + token);
-        mail.send(message);
+        try {
+            mail.send(message);
+        } catch (MailException unavailable) {
+            throw problem(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Email delivery is temporarily unavailable. Please try again later.");
+        }
     }
 
     private Account consume(String token, String purpose) {
