@@ -62,3 +62,14 @@ test('event search explains empty results and More opens navigation', async ({ p
   await page.getByText('More', { exact: true }).click()
   await expect(page.getByRole('link', { name: 'Event check-in' })).toBeVisible()
 })
+
+test('More remains available while moving between its pages', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('More', { exact: true }).click()
+  await page.getByRole('link', { name: 'Calendar', exact: true }).click()
+  await expect(page).toHaveURL(/\/calendar$/)
+  await expect(page.getByRole('link', { name: 'Search', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Search', exact: true }).click()
+  await expect(page).toHaveURL(/\/search$/)
+  await expect(page.getByRole('link', { name: 'Recruitment', exact: true })).toBeVisible()
+})

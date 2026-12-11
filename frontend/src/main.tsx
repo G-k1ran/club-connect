@@ -3,9 +3,7 @@ import {
   Suspense,
   lazy,
   useEffect,
-  useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -63,33 +61,8 @@ function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 function SiteFrame() {
-  const activeSurface = useRef<HTMLElement | null>(null)
-  function clearTilt() {
-    activeSurface.current?.classList.remove('tilt-active')
-    activeSurface.current = null
-  }
-  function movePointer(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      return
-    const frame = event.currentTarget
-    frame.style.setProperty('--scene-x', `${(event.clientX / window.innerWidth - 0.5) * -10}px`)
-    frame.style.setProperty('--scene-y', `${(event.clientY / window.innerHeight - 0.5) * -10}px`)
-    const surface = (event.target as HTMLElement).closest<HTMLElement>(
-      '.card, .dashboard-grid > *, .calendar-grid, .calendar-details',
-    )
-    if (!surface) {
-      clearTilt()
-      return
-    }
-    if (activeSurface.current !== surface) clearTilt()
-    const bounds = surface.getBoundingClientRect()
-    surface.style.setProperty('--tilt-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 5}deg`)
-    surface.style.setProperty('--tilt-y', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 5}deg`)
-    surface.classList.add('tilt-active')
-    activeSurface.current = surface
-  }
   return (
-    <div className="app-shell" onPointerMove={movePointer} onPointerLeave={clearTilt}>
+    <div className="app-shell">
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />

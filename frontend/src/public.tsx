@@ -19,10 +19,6 @@ export function ThemeButton() {
     </Button>
   )
 }
-function closeMore(event: React.MouseEvent<HTMLAnchorElement>) {
-  event.currentTarget.closest('details')?.removeAttribute('open')
-}
-
 export function PublicLayout() {
   const { profile } = useAuth()
   return (
@@ -36,19 +32,27 @@ export function PublicLayout() {
           <nav aria-label="Public navigation">
             <NavLink to="/clubs">Clubs</NavLink>
             <NavLink to="/events">Events</NavLink>
-            <details className="public-more">
+            <details
+              className="public-more"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.open = false
+                  event.currentTarget.querySelector('summary')?.focus()
+                }
+              }}
+            >
               <summary>More</summary>
               <div>
-                <NavLink to="/calendar" onClick={closeMore}>
+                <NavLink to="/calendar">
                   Calendar
                 </NavLink>
-                <NavLink to="/search" onClick={closeMore}>
+                <NavLink to="/search">
                   Search
                 </NavLink>
-                <NavLink to="/recruitment" onClick={closeMore}>
+                <NavLink to="/recruitment">
                   Recruitment
                 </NavLink>
-                <NavLink to="/check-in" onClick={closeMore}>
+                <NavLink to="/check-in">
                   Event check-in
                 </NavLink>
               </div>
