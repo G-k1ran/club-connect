@@ -1215,7 +1215,10 @@ footer:has(+ *) {
     590px 500px;
   background-position: 0 0;
 }
-.app-shell > header,
+.app-shell > header {
+  position: relative;
+  z-index: 5;
+}
 .app-shell > main,
 .app-shell > footer,
 .app-shell > .workspace {
