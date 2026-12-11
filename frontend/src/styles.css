@@ -1126,3 +1126,144 @@ footer:has(+ *) {
     width: 100%;
   }
 }
+
+/* Shared depth and Club Connect identity across public, student and admin pages. */
+.brand .brand-image-wrap {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  border: 1px solid #bbc8d9;
+  border-radius: 50% !important;
+  background: #050607 !important;
+  box-shadow:
+    inset 0 1px 8px #fff7,
+    0 4px 16px #aab8d622;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.24s,
+    box-shadow 0.24s;
+}
+.brand-image-wrap img {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  max-width: none;
+  left: -13px;
+  top: -12px;
+  object-fit: cover;
+}
+.brand:hover .brand-image-wrap {
+  transform: perspective(400px) rotateY(-16deg) rotateX(10deg) translateZ(7px);
+  box-shadow:
+    inset 0 1px 8px #fff9,
+    0 7px 22px #c4cbd855;
+}
+.bar:has(+ #main-content .hero--studio) .brand-image-wrap {
+  background: #050607 !important;
+}
+.hero--studio .orbit-art {
+  width: min(100%, 560px);
+  filter: drop-shadow(0 22px 45px #c6d4fa20);
+}
+.hero--studio .orbit-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  perspective: 1600px;
+}
+.app-shell::before {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  inset: -12px;
+  pointer-events: none;
+  opacity: 0.32;
+  transform: translate3d(var(--scene-x, 0), var(--scene-y, 0), 0);
+  transition: transform 0.25s ease-out;
+  background-image:
+    radial-gradient(1px 1px at 7% 18%, #fff 80%, transparent),
+    radial-gradient(1.5px 1.5px at 17% 72%, #c7fb58 80%, transparent),
+    radial-gradient(1px 1px at 34% 43%, #fff 80%, transparent),
+    radial-gradient(1.5px 1.5px at 56% 16%, #fff 80%, transparent),
+    radial-gradient(1px 1px at 72% 61%, #c6d4fa 80%, transparent),
+    radial-gradient(1px 1px at 91% 32%, #fff 80%, transparent);
+  background-size:
+    360px 310px,
+    490px 420px,
+    620px 520px,
+    530px 440px,
+    720px 630px,
+    590px 500px;
+  background-position: var(--scene-x, 0) var(--scene-y, 0);
+}
+.app-shell > header,
+.app-shell > main,
+.app-shell > footer,
+.app-shell > .workspace {
+  position: relative;
+  z-index: 1;
+}
+.app-shell .card,
+.app-shell .dashboard-grid > *,
+.app-shell .calendar-grid,
+.app-shell .calendar-details {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+  transition:
+    transform 0.24s ease,
+    box-shadow 0.24s ease;
+}
+.app-shell .card.tilt-active,
+.app-shell .dashboard-grid > *.tilt-active,
+.app-shell .calendar-grid.tilt-active,
+.app-shell .calendar-details.tilt-active {
+  position: relative;
+  z-index: 3;
+  transform: perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateZ(9px);
+  box-shadow:
+    0 18px 38px #0005,
+    0 0 0 1px #bfc9dd35;
+  transition:
+    transform 0.08s linear,
+    box-shadow 0.2s;
+}
+.app-shell .button {
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    filter 0.2s;
+}
+.app-shell .button:hover:not(:disabled) {
+  transform: perspective(500px) translateY(-2px) translateZ(5px);
+  box-shadow: 0 8px 18px #0003;
+}
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus {
+  transform: translateZ(3px);
+  transition: transform 0.18s ease;
+}
+@media (max-width: 740px), (prefers-reduced-motion: reduce) {
+  .app-shell .card.tilt-active,
+  .app-shell .dashboard-grid > *.tilt-active,
+  .app-shell .calendar-grid.tilt-active,
+  .app-shell .calendar-details.tilt-active {
+    transform: none;
+  }
+  .app-shell::before {
+    transform: none;
+  }
+}

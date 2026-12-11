@@ -1,6 +1,5 @@
 import { createContext, useContext, type ReactNode, type ComponentProps } from 'react'
 import { Link } from 'react-router-dom'
-import { GraduationCap } from 'lucide-react'
 import type { Profile, Session } from './api'
 import { Slot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
@@ -27,8 +26,8 @@ export function Button({
 export function Brand() {
   return (
     <Link className="brand" to="/">
-      <span>
-        <GraduationCap size={22} />
+      <span className="brand-image-wrap">
+        <img src="/club-connect-logo.webp" alt="" />
       </span>
       Club Connect
     </Link>

@@ -184,14 +184,11 @@ export function Home() {
             </div>
           </motion.div>
           <div className="orbit-art" aria-hidden="true">
-            <div className="orbit-ring orbit-ring--one" />
-            <div className="orbit-ring orbit-ring--two" />
-            <div className="orbit-core">
-              <span>CC</span>
-            </div>
-            <span className="orbit-spark orbit-spark--one">✳</span>
-            <span className="orbit-spark orbit-spark--two">✦</span>
-            <span className="orbit-caption">IDEAS IN ORBIT / 17°23′N</span>
+            <img
+              className="orbit-image"
+              src="/club-connect-logo.webp"
+              alt="Club Connect chrome emblem under a starry sky"
+            />
           </div>
           <aside className="hero-aside" aria-label="Quick actions">
             <Link to="/events">
