@@ -18,6 +18,7 @@ export function Attachment({
 }) {
   const path = '/attachments/' + kind + '/' + target
   const client = useQueryClient()
+  const [selectedName, setSelectedName] = useState('')
   const save = useMutation({
     mutationFn: (data: FormData) => api(path, 'PUT', data),
     onSuccess: async () => {
@@ -45,29 +46,30 @@ export function Attachment({
         ? 'application/pdf,image/png,image/jpeg'
         : 'image/png,image/jpeg'
   return (
-    <div className="manage">
-      <Button outlined onClick={() => read.mutate()} disabled={read.isPending}>
-        Download {label}
+    <div className={kind === 'CLUB_LOGO' ? 'club-logo-controls' : 'manage'}>
+      <Button outlined className={kind === 'CLUB_LOGO' ? 'club-logo-control' : undefined} onClick={() => read.mutate()} disabled={read.isPending}>
+        {kind === 'CLUB_LOGO' ? (read.isPending ? 'Downloading…' : 'Download logo') : `Download ${label}`}
       </Button>
       {upload && (
         <form
-          className="draft"
+          className={kind === 'CLUB_LOGO' ? 'club-logo-upload-form' : 'draft'}
           onSubmit={(event) => {
             event.preventDefault()
             const form = event.currentTarget
-            save.mutate(new FormData(form), { onSuccess: () => form.reset() })
+            save.mutate(new FormData(form), { onSuccess: () => { form.reset(); setSelectedName('') } })
           }}
         >
-          <label>
-            Choose {label}
-            <input type="file" name="file" accept={accepts} required />
+          <label className={kind === 'CLUB_LOGO' ? 'club-logo-file-picker' : undefined}>
+            {kind === 'CLUB_LOGO' ? 'Choose image' : `Choose ${label}`}
+            <input type="file" name="file" accept={accepts} required onChange={(event) => setSelectedName(event.currentTarget.files?.[0]?.name ?? '')} />
           </label>
+          {kind === 'CLUB_LOGO' && <small className="club-logo-file-name" title={selectedName}>{selectedName || 'PNG or JPG · up to 5 MB'}</small>}
           {kind === 'CLUB_LOGO' && (
             <small>
               Use a PNG or JPG image up to 5 MB. It appears across the club directory and event pages.
             </small>
           )}
-          <Button disabled={save.isPending}>Upload {label}</Button>
+          <Button className={kind === 'CLUB_LOGO' ? 'club-logo-control' : undefined} disabled={save.isPending || (kind === 'CLUB_LOGO' && !selectedName)}>{kind === 'CLUB_LOGO' ? (save.isPending ? 'Saving…' : 'Save logo') : `Upload ${label}`}</Button>
         </form>
       )}
       {save.isSuccess && <p role="status">File saved.</p>}
@@ -114,6 +116,15 @@ export function ClubLogo({ clubId, name, size = 54 }: { clubId: string; name: st
       .map((part) => part[0])
       .join('')
       .toUpperCase() || '?'
+  const normalizedName = name.toLowerCase()
+  const officialPhoto = normalizedName.includes('sudhee') ? '/clubs/sudhee.jpg'
+    : normalizedName.includes('saahithi') || normalizedName.includes('sahithi') ? '/clubs/saahithi.jpg'
+    : normalizedName.includes('samskruthi') ? '/clubs/samskruthi.png'
+    : normalizedName.includes('kreeda') || normalizedName.includes('sports club') ? '/clubs/kreeda.jpg'
+    : normalizedName.includes('seva') || normalizedName === 'nss' || normalizedName.includes('street cause') ? '/clubs/seva.png'
+    : normalizedName.includes('chaaya') || normalizedName.includes('chaya') ? '/clubs/chaaya.png'
+    : normalizedName.includes('smriti') ? '/clubs/smriti.jpg'
+    : undefined
   return (
     <span
       className="club-logo"
@@ -121,7 +132,7 @@ export function ClubLogo({ clubId, name, size = 54 }: { clubId: string; name: st
       role="img"
       aria-label={name + ' logo'}
     >
-      {src ? <img src={src} alt="" /> : <span>{initials}</span>}
+      {src ? <img src={src} alt="" /> : officialPhoto ? <img src={officialPhoto} alt="" /> : <span>{initials}</span>}
     </span>
   )
 }

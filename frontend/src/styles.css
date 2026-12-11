@@ -495,6 +495,36 @@ small {
   color: var(--muted);
   margin-top: 2px;
 }
+.club-logo-admin-row { align-items: center; gap: 1rem; padding: 1rem 0; }
+.club-logo-controls { display: grid; grid-template-columns: repeat(3, minmax(112px, 1fr)); align-items: end; gap: .65rem; width: min(100%, 540px); }
+.club-logo-control, .club-logo-file-picker { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 42px; width: 100%; padding: .55rem .75rem; text-align: center; white-space: nowrap; }
+.club-logo-upload-form { display: contents; }
+.club-logo-file-picker { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--panel); font-weight: 600; }
+.club-logo-file-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.club-logo-file-name { grid-column: 2 / 4; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-roadmap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; border-top: 1px solid var(--line); }
+.home-roadmap h2 { margin: .4rem 0; }
+.home-roadmap-copy { max-width: 580px; }
+.roadmap-page { padding-bottom: 5rem; }
+.roadmap-page > h1 { margin-bottom: .6rem; }
+.roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.roadmap-card { display: grid; align-content: start; gap: .8rem; padding: 1.4rem; }
+.roadmap-card h2 { margin: 0; font-size: 1.2rem; }
+.roadmap-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+.roadmap-card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.roadmap-status { padding: .35rem .6rem; border: 1px solid currentColor; border-radius: 999px; font-size: .72rem; font-weight: 650; }
+.roadmap-status.available { color: #59c99b; }
+.roadmap-status.waiting-for-club-posts { color: #e9bd66; }
+.roadmap-status.setup-required { color: #80aaf2; }
+.roadmap-status.coming-soon { color: #b9a0ec; }
+.roadmap-source { margin-top: 2rem; color: var(--muted); font-size: .88rem; }
+@media (max-width: 700px) {
+  .club-logo-admin-row { align-items: stretch; flex-direction: column; }
+  .club-logo-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .club-logo-file-name { grid-column: 1 / -1; grid-row: 2; }
+  .roadmap-grid { grid-template-columns: 1fr; }
+  .home-roadmap { align-items: flex-start; flex-direction: column; }
+}
 .mobile-menu {
   display: none;
 }

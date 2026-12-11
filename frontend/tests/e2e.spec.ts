@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
 
+test('roadmap clearly labels available features and upcoming work', async ({ page }) => {
+  await page.goto('/roadmap', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'What’s ready. What’s next.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Club discovery and photos' })).toBeVisible()
+  await expect(page.getByText('Coming soon').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /official CBIT Students’ Clubs page/ })).toHaveAttribute('href', /cbit\.ac\.in/)
+})
+
 test('public directory shows CBIT clubs and filters the real directory', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: /Find your people/ })).toBeVisible()

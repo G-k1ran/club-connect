@@ -11,7 +11,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Auth } from './ui'
 import { restore, setToken, type Profile } from './api'
-import { Home, Directory, Events, PublicLayout } from './public'
+import { Home, Directory, Events, PublicLayout, Roadmap } from './public'
 import { AccountPage } from './account'
 import { Dashboard, Notifications, Workspace } from './workspace'
 import { CheckIn, VerifyCertificate } from './attendance'
@@ -69,6 +69,7 @@ function SiteFrame() {
           <Route path="clubs" element={<Directory />} />
           <Route path="clubs/:club/discussions" element={<Discussions />} />
           <Route path="events" element={<Events />} />
+          <Route path="roadmap" element={<Roadmap />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="recruitment" element={<Recruitment />} />

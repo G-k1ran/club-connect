@@ -52,6 +52,7 @@ export function PublicLayout() {
                 <NavLink to="/recruitment">
                   Recruitment
                 </NavLink>
+                <NavLink to="/roadmap">Roadmap</NavLink>
                 <NavLink to="/check-in">
                   Event check-in
                 </NavLink>
@@ -289,7 +290,47 @@ export function Home() {
           </p>
         </details>
       </section>
+      <section className="wrap section home-roadmap">
+        <div className="home-roadmap-copy">
+          <p className="section-kicker">BUILT IN THE OPEN</p>
+          <h2>See what’s ready and what’s next.</h2>
+          <p>Check feature availability, setup notes, and the improvements planned for Club Connect.</p>
+        </div>
+        <Button outlined asChild><Link to="/roadmap">View product roadmap <ArrowRight size={16} /></Link></Button>
+      </section>
     </>
+  )
+}
+
+const roadmapItems = [
+  { status: 'Available', title: 'Club discovery and photos', text: 'Browse the CBIT club directory. Official club page photos fill in where available; club administrators can upload and replace a club image, which appears throughout the site.' },
+  { status: 'Waiting for club posts', title: 'Upcoming events', text: 'Event discovery, registration, calendar reminders, and approval workflows are in place. Upcoming listings appear when clubs submit and publish approved events.' },
+  { status: 'Setup required', title: 'Email delivery', text: 'Account verification and password emails depend on the configured mail provider. Email verification has been exercised; delivery reliability depends on provider configuration.' },
+  { status: 'Coming soon', title: 'AI generated assistance', text: 'The campus assistant has a search fallback. Generated answers need an AI model provider to be configured; no AI response is claimed when a model is unavailable.' },
+  { status: 'Coming soon', title: 'Expanded end-to-end role testing', text: 'Automated coverage for the complete student, club head, faculty, and super admin journeys is still being expanded.' },
+  { status: 'Coming soon', title: 'Docker-based migration test automation', text: 'The local migration test is skipped when Docker is unavailable. The hosted database migration is separate from that skipped local test.' },
+  { status: 'Coming soon', title: 'Frontend bundle optimization', text: 'The production build succeeds, with a bundle-size advisory remaining. Further splitting and asset optimization are planned.' },
+]
+
+export function Roadmap() {
+  return (
+    <section className="wrap section roadmap-page">
+      <p className="section-kicker">CLUB CONNECT / PRODUCT STATUS</p>
+      <h1>What’s ready. What’s next.</h1>
+      <p className="lede">A clear view of what you can use today and what still needs work.</p>
+      <div className="roadmap-grid">
+        {roadmapItems.map((item, index) => (
+          <article className="card roadmap-card" key={item.title}>
+            <div className="roadmap-card-top"><span className="section-kicker">{String(index + 1).padStart(2, '0')}</span><span className={'roadmap-status ' + item.status.toLowerCase().replaceAll(' ', '-')}>
+              {item.status}
+            </span></div>
+            <h2>{item.title}</h2>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+      <p className="roadmap-source">Club photos are public images displayed alongside club names on the <a href="https://www.cbit.ac.in/campuslife_post/students-clubs/" target="_blank" rel="noreferrer">official CBIT Students’ Clubs page</a>. They are illustrative club photos, not official logo artwork.</p>
+    </section>
   )
 }
 export function Directory() {
