@@ -7,7 +7,7 @@ import { api, institution, time, type Event, type Club, type Booking, type Membe
 import { Brand, Button, State, useAuth } from './ui'
 
 export function ThemeButton() {
-  const [dark, setDark] = useState(() => localStorage.getItem('club-theme') === 'dark')
+  const [dark, setDark] = useState(() => localStorage.getItem('club-theme') !== 'light')
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     localStorage.setItem('club-theme', dark ? 'dark' : 'light')
@@ -138,27 +138,42 @@ export function Home() {
   const featured = clubs.data?.filter((c) => c.featured).slice(0, 3)
   return (
     <>
-      <section className="hero">
+      <section
+        className="hero hero--studio"
+        onPointerMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect()
+          event.currentTarget.style.setProperty(
+            '--pointer-x',
+            `${((event.clientX - bounds.left) / bounds.width - 0.5) * 18}deg`,
+          )
+          event.currentTarget.style.setProperty(
+            '--pointer-y',
+            `${((event.clientY - bounds.top) / bounds.height - 0.5) * -18}deg`,
+          )
+        }}
+      >
         <div className="wrap hero-grid">
           <motion.div
+            className="hero-copy"
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <p className="eyebrow">CAMPUS ENGAGEMENT</p>
+            <p className="eyebrow">
+              <span className="signal-dot" /> CBIT CAMPUS · HYDERABAD, INDIA
+            </p>
             <h1>
-              Campus life,
+              Find your people.
               <br />
-              <em>connected.</em>
+              <em>Make your mark.</em>
             </h1>
             <p className="hero-description">
-              Discover student clubs, find your next campus event, and build a community around the things
-              you care about.
+              A campus is more than a place to study. Find the clubs, events and ideas that make it yours.
             </p>
             <div className="actions">
               <Button asChild>
                 <Link to="/clubs">
-                  Explore clubs <ArrowRight size={17} />
+                  Explore the campus <ArrowRight size={17} />
                 </Link>
               </Button>
               <Button outlined asChild>
@@ -168,6 +183,16 @@ export function Home() {
               </Button>
             </div>
           </motion.div>
+          <div className="orbit-art" aria-hidden="true">
+            <div className="orbit-ring orbit-ring--one" />
+            <div className="orbit-ring orbit-ring--two" />
+            <div className="orbit-core">
+              <span>CC</span>
+            </div>
+            <span className="orbit-spark orbit-spark--one">✳</span>
+            <span className="orbit-spark orbit-spark--two">✦</span>
+            <span className="orbit-caption">IDEAS IN ORBIT / 17°23′N</span>
+          </div>
           <aside className="hero-aside" aria-label="Quick actions">
             <Link to="/events">
               <CalendarDays />
@@ -192,11 +217,24 @@ export function Home() {
             </Link>
           </aside>
         </div>
+        <div className="hero-bottom wrap">
+          <span>DISCOVER / CONNECT / PARTICIPATE / GROW</span>
+          <a href="#campus-clubs">SCROLL TO EXPLORE</a>
+        </div>
       </section>
-      <section className="wrap section">
+      <div className="signal-strip" aria-label="Campus life, in motion">
+        <div>
+          CLUBS WITH PURPOSE <i>✳</i> EVENTS THAT BRING US TOGETHER <i>✳</i> IDEAS THAT GO PLACES <i>✳</i>{' '}
+          THIS IS YOUR CAMPUS <i>✳</i>
+        </div>
+      </div>
+      <section className="wrap section home-section" id="campus-clubs">
         <div className="section-head">
-          <h2>Featured clubs</h2>
-          <Link to="/clubs">View directory →</Link>
+          <div>
+            <p className="section-kicker">01 / FIND YOUR SCENE</p>
+            <h2>Something starts here.</h2>
+          </div>
+          <Link to="/clubs">View directory</Link>
         </div>
         <State loading={clubs.isPending} error={clubs.error} empty={!featured?.length}>
           <div className="cards">
@@ -206,10 +244,13 @@ export function Home() {
           </div>
         </State>
       </section>
-      <section className="wrap section">
+      <section className="wrap section home-section home-events">
         <div className="section-head">
-          <h2>Upcoming events</h2>
-          <Link to="/events">Browse events →</Link>
+          <div>
+            <p className="section-kicker">02 / WHAT’S HAPPENING</p>
+            <h2>Put it on your calendar.</h2>
+          </div>
+          <Link to="/events">Browse events</Link>
         </div>
         <State loading={events.isPending} error={events.error} empty={!events.data?.length}>
           <div className="cards">
@@ -219,8 +260,9 @@ export function Home() {
           </div>
         </State>
       </section>
-      <section className="wrap section faq" id="help">
-        <h2>First time here?</h2>
+      <section className="wrap section faq home-faq" id="help">
+        <p className="section-kicker">03 / GOOD TO KNOW</p>
+        <h2>New around here?</h2>
         <details>
           <summary>Which account do I need?</summary>
           <p>
