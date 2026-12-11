@@ -316,8 +316,33 @@ export function Directory() {
     mutationFn: (id: string) => api('/clubs/' + id + '/membership', 'POST'),
     onSuccess: () => void query.invalidateQueries({ queryKey: ['memberships'] }),
   })
+  const pageControls = (
+    <div className="directory-pager" aria-label="Club directory pages">
+      {page > 0 && (
+        <Button
+          outlined
+          aria-label="Previous clubs page"
+          disabled={clubs.isFetching}
+          onClick={() => setPage(page - 1)}
+        >
+          Previous
+        </Button>
+      )}
+      <span>Page {page + 1} · {clubs.data?.length ?? 0} clubs on this page</span>
+      {clubs.data?.length === 24 && (
+        <Button
+          outlined
+          aria-label="Next clubs page"
+          disabled={clubs.isFetching}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </Button>
+      )}
+    </div>
+  )
   return (
-    <section className="wrap section">
+    <section className="wrap section club-directory">
       <h1>Club directory</h1>
       <p className="lede">Find the people and projects you want to be part of.</p>
       <p className="lede">
@@ -331,6 +356,7 @@ export function Directory() {
         <label className="search">
           <Search size={18} />
           <input
+            type="search"
             aria-label="Search clubs"
             placeholder="Search clubs"
             value={input}
@@ -367,7 +393,8 @@ export function Directory() {
         </p>
       )}
       <State loading={clubs.isPending} error={clubs.error} empty={!clubs.data?.length}>
-        <div className="cards">
+        {pageControls}
+        <div className="cards club-grid">
           {clubs.data?.map((c) => (
             <ClubCard key={c.id} club={c}>
               {profile?.role === 'STUDENT' ? (
@@ -386,19 +413,8 @@ export function Directory() {
             </ClubCard>
           ))}
         </div>
+        {pageControls}
       </State>
-      <div className="actions filters">
-        {page > 0 && (
-          <Button outlined onClick={() => setPage(page - 1)}>
-            Previous
-          </Button>
-        )}
-        {clubs.data?.length === 24 && (
-          <Button outlined onClick={() => setPage(page + 1)}>
-            Next
-          </Button>
-        )}
-      </div>
     </section>
   )
 }

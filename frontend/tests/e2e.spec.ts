@@ -10,6 +10,20 @@ test('public directory shows CBIT clubs and filters the real directory', async (
   await expect(page.getByRole('heading', { name: 'ASTRA' })).toHaveCount(0)
 })
 
+test('club cards align their actions and use a responsive column grid', async ({ page }, testInfo) => {
+  await page.goto('/clubs', { waitUntil: 'domcontentloaded' })
+  const grid = page.locator('.club-grid')
+  await expect(grid.locator(':scope > .card').first()).toBeVisible()
+  const columns = await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+  expect(columns).toBe(testInfo.project.name === 'desktop' ? 3 : 1)
+  if (testInfo.project.name === 'desktop') {
+    const actionBottoms = await grid.locator(':scope > .card').evaluateAll((cards) =>
+      cards.slice(0, 3).map((card) => Math.round(card.querySelector('.actions')!.getBoundingClientRect().bottom)),
+    )
+    expect(Math.max(...actionBottoms) - Math.min(...actionBottoms)).toBeLessThanOrEqual(1)
+  }
+})
+
 test('signed-out dashboard sends visitors to sign in', async ({ page }) => {
   await page.goto('/dashboard')
   await expect(page).toHaveURL(/\/login$/)
